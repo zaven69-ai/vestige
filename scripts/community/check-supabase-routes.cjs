@@ -3,7 +3,7 @@
 // identities, without testing GoTrue, mail delivery or session persistence.
 const { PGlite } = require(process.env.PGLITE_MODULE || "@electric-sql/pglite");
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { readFileSync, readdirSync } = require("node:fs");
 const { resolve } = require("node:path");
 
 async function main() {
@@ -35,15 +35,24 @@ async function main() {
         $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
       grant usage on schema auth to anon, authenticated;
     `);
-    for (const file of [
-      "20261111163805_vestige_community_foundation.sql",
-      "20261111171902_vestige_save_route.sql",
-    ]) {
+    const migrations = resolve(__dirname, "../../supabase/migrations");
+    for (const file of readdirSync(migrations)
+      .filter((file) => file.endsWith(".sql"))
+      .sort()) {
       await db.exec(
         readFileSync(
           resolve(__dirname, "../../supabase/migrations", file),
           "utf8",
         ),
+      );
+    }
+    for (const role of ["anon", "authenticated"]) {
+      assert.equal(
+        (
+          await query(`select has_function_privilege('${role}',
+        'public.create_profile_for_new_user()', 'EXECUTE') as allowed`)
+        )[0].allowed,
+        false,
       );
     }
     await db.query("insert into auth.users values ($1), ($2)", [owner, reader]);

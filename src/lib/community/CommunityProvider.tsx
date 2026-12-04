@@ -27,6 +27,7 @@ const initial = {
   error: "",
   store,
   remoteItems: [] as CommunityItem[],
+  remoteError: "",
   refreshRemote: async () => {},
   toursReady: false,
   update: (_s: SocialState) => {},
@@ -38,18 +39,30 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [remote, setRemote] = useState<{
     account?: string;
     items: CommunityItem[];
+    error?: string;
   }>({ items: [] });
   const [settledAccount, setSettledAccount] = useState<string>();
   const remoteReady = !account || settledAccount === account;
   const remoteItems =
     remote.account === account ? remote.items : initial.remoteItems;
+  const remoteError = remote.account === account ? (remote.error ?? "") : "";
   const refreshRemote = useCallback(async () => {
     if (!account) return;
-    const routes = await getRemoteRoutes();
-    setRemote({
-      account,
-      items: routes.map((route) => remoteRouteItem(route, account)),
-    });
+    try {
+      const routes = await getRemoteRoutes();
+      setRemote({
+        account,
+        items: routes.map((route) => remoteRouteItem(route, account)),
+      });
+    } catch (error) {
+      setRemote((previous) => ({
+        account,
+        items: previous.account === account ? previous.items : [],
+        error:
+          "Chargement des parcours en ligne impossible. Actualisez le fil pour réessayer.",
+      }));
+      throw error;
+    }
   }, [account]);
   useEffect(() => {
     if (!account) return;
@@ -62,7 +75,15 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
             items: routes.map((route) => remoteRouteItem(route, account)),
           });
       })
-      .catch(() => {})
+      .catch(() => {
+        if (active)
+          setRemote({
+            account,
+            items: [],
+            error:
+              "Chargement des parcours en ligne impossible. Actualisez le fil pour réessayer.",
+          });
+      })
       .finally(() => {
         if (active) setSettledAccount(account);
       });
@@ -105,6 +126,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       store,
       update,
       remoteItems,
+      remoteError,
       refreshRemote,
       toursReady: ready && authReady && remoteReady,
     }),
@@ -114,6 +136,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       error,
       update,
       remoteItems,
+      remoteError,
       refreshRemote,
       authReady,
       remoteReady,

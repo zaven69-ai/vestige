@@ -16,9 +16,10 @@ Dans le dossier du dépôt, avec Node 24 et depuis PowerShell.
 
 ```powershell
 git fetch origin
-git switch --track origin/codex/issue-13-supabase
+git switch codex/issue-13-supabase
+git pull --ff-only origin codex/issue-13-supabase
 npm ci
-Copy-Item .env.example .env.local
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 notepad .env.local
 npm run start:tunnel
 ```
@@ -42,3 +43,27 @@ node --env-file=.env.local scripts/community/check-supabase-accounts.mjs
 ```
 
 Pour le test sur deux iPhone, connectez un compte par appareil. Publiez avec A une découverte et un parcours avec Saint-Jean et Fourvière. Avec B, actualisez le fil, ouvrez le parcours dans Explorer, enregistrez-le puis retirez-le des favoris. Déconnectez et relancez l’app pour vérifier les transitions de session.
+
+## Vérifications du 4 décembre 2026
+
+Le projet existant `jelmafsddwcmwdsbssms` était en pause. Il a été remis en service et son état `ACTIVE_HEALTHY` a été confirmé. Les migrations fondation et sauvegarde des parcours étaient déjà appliquées. Les six tables publiques ont RLS activé.
+
+La migration `20261204165652_restrict_profile_trigger_execution.sql` a été ajoutée et appliquée. Elle retire à PUBLIC, anon et authenticated le droit d'appeler directement `create_profile_for_new_user`, une fonction SECURITY DEFINER utilisée par le trigger Auth. Le trigger continue de créer les profils. Après application, les contrôles Supabase sécurité, performance et santé ne remontent plus d'avertissement.
+
+Un contrôle transactionnel sur la base hébergée a réussi avec deux identités PostgreSQL temporaires sous le rôle authenticated. Il vérifie la création automatique des profils, le brouillon privé, sa publication, la lecture de ses deux étapes par B et le refus de modification par B. La transaction a été annulée intégralement. La base conserve zéro compte Auth réel. Ce contrôle n'a envoyé aucun e-mail et ne valide pas une connexion GoTrue ou une session iPhone.
+
+Contrôles locaux réussis sur le code de la PR #14 et les correctifs de cette livraison
+
+- 163 tests Node, TypeScript, lint et validation du catalogue Live.
+- Script SQL PGlite avec toutes les migrations, publication, immuabilité des étapes, édition du titre, favoris, signalements, isolation A/B et suppression en cascade. Le refus d'appel direct à la fonction de trigger et la création automatique des profils sont aussi vérifiés.
+- Harnais React communautaire avec services natifs et requêtes distantes substitués. Les parcours locaux, leur import sur un second stockage, leur reprise dans Explorer et les protections audio/XP sont contrôlés. Le nouveau scénario vérifie l'erreur de chargement distant, la réussite après relance, la conservation des parcours lors d'un échec de rafraîchissement et l'isolation au changement de compte.
+
+L'application affiche désormais une erreur récupérable lorsque le chargement des parcours distants échoue. Le bouton existant « Actualiser le fil » relance la requête.
+
+Restent à effectuer avec deux comptes confirmés et sur iPhone
+
+1. Inscription et confirmation e-mail, connexion A/B, déconnexion et restauration après relance.
+2. A publie un parcours Saint-Jean → Fourvière et une découverte. B actualise, ouvre le parcours dans Explorer, l'enregistre puis le retire des favoris.
+3. Vérifier les marqueurs, le guidage, le retour au GPS réel, le carnet et les XP sur la même installation Expo Go.
+
+La récupération du mot de passe, les uploads photo distants, la modération distante et l'approbation éditoriale des narrations restent à terminer.

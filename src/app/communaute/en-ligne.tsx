@@ -289,6 +289,7 @@ function OnlineFeed({ account }: { account: string }) {
   return (
     <>
       <ErrorNotice message={request.error} />
+      <ErrorNotice message={community.remoteError} />
       <Button
         secondary
         title="Se déconnecter"

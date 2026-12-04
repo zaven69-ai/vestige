@@ -12,6 +12,10 @@
     "sha256": "688efa90fbd061acddfd2c3578e7c335eb9ca17efa0ea02e6773e70b9b0e647b"
   },
   {
+    "path": "README.md",
+    "sha256": "f26df111a1b248e643f9b1ffca9767e755dfabe7d9462485a5b60c9281b1aa9d"
+  },
+  {
     "path": "app.json",
     "sha256": "432fbe0ed2b6d7e70ac8e766d0da4e58f431404c2e73b1f302218fa1363a5b1c"
   },
@@ -5029,7 +5033,7 @@
   },
   {
     "path": "docs/community/SUPABASE-ISSUE-13.md",
-    "sha256": "157aedd718512443b6d56d6c093e9a1731dd2b1d1c3763a8311d5f3fbed0c8f1"
+    "sha256": "496ef788d8e54a73cf5b943c4773ab1a516b2b3d5e9315b8fac43892d3006863"
   },
   {
     "path": "docs/design/COMMUNITY-MVP-V1.md",
@@ -5177,7 +5181,7 @@
   },
   {
     "path": "scripts/community/check-community-browser.cjs",
-    "sha256": "4780d92a0ce03066b0a15a51d42cac44025dbf3962d899f2e900700197496ac9"
+    "sha256": "dc3ca8c4bef028360e172d0398139b50f5aab5d1a97a168398db112c06d77f0e"
   },
   {
     "path": "scripts/community/check-rls.cjs",
@@ -5189,7 +5193,7 @@
   },
   {
     "path": "scripts/community/check-supabase-routes.cjs",
-    "sha256": "88dc4fa9e45815b87d42557e4e883bb02a7bb78d5977f36f07672fce48b3b46e"
+    "sha256": "76ce66bfbb6321a728de5dd908b618e9f743f2fa5c319cec2e838f6b3d6a19be"
   },
   {
     "path": "scripts/developer/check-simulation-browser.cjs",
@@ -5297,7 +5301,7 @@
   },
   {
     "path": "src/app/communaute/en-ligne.tsx",
-    "sha256": "0e401015094288b5c58b97800e7172a7e9ea4642ea108b913d989e0cb0f09100"
+    "sha256": "734b190c16dfa3d7759f858b33207c0dde1a91347de71c17676dbcf92cdfee46"
   },
   {
     "path": "src/app/communaute/importer.tsx",
@@ -5557,7 +5561,7 @@
   },
   {
     "path": "src/lib/community/CommunityProvider.tsx",
-    "sha256": "f641ebe9636a9f79b3e8b87be7e9f916b068942c72f59287aaff89fe56328151"
+    "sha256": "9c53cfc1a864b5524c6c4bf4488e4eeba4fd96619873a88542b1c393df040ed2"
   },
   {
     "path": "src/lib/community/model.ts",
@@ -5698,6 +5702,10 @@
   {
     "path": "supabase/migrations/20261111171902_vestige_save_route.sql",
     "sha256": "d05b79962dd26a6d8199f52d0e2225d71125c302a7d1664bd9fabf449542375e"
+  },
+  {
+    "path": "supabase/migrations/20261204165652_restrict_profile_trigger_execution.sql",
+    "sha256": "10f3ccca3abe4ea3316defb22ba6b2ade96f55366bf1bd4e7d98205427b0d5d0"
   },
   {
     "path": "tests/adventures.test.ts",
