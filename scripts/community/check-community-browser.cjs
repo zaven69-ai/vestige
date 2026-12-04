@@ -22,6 +22,19 @@ const points = JSON.parse(source("src/data/monuments.json")).filter((m) =>
 const mocks = new Map();
 const mock = (id, code) => mocks.set(id, code);
 mock(
+  path.join(root, "src/lib/supabase/SessionProvider.tsx"),
+  `const React=require('react');const Context=React.createContext({ready:true,session:null});
+exports.SessionProvider=({children})=>{const [account,setAccount]=React.useState(null);window.setTestAccount=setAccount;return React.createElement(Context.Provider,{value:{ready:true,session:account?{user:{id:account}}:null}},children)};
+exports.useSupabaseSession=()=>React.useContext(Context);`,
+);
+mock(
+  path.join(root, "src/lib/supabase/client.ts"),
+  `exports.supabase={from:()=>({select:()=>({order:()=>({returns:async()=>{
+if(window.remoteFailure)return {data:null,error:new Error('Network unavailable')};
+return {data:window.remoteRows||[],error:null};
+}})})})};`,
+);
+mock(
   "react-native",
   `const React=require('react');
 const flatten=s=>Array.isArray(s)?Object.assign({},...s.filter(Boolean).map(flatten)):s||{};
@@ -113,6 +126,7 @@ mock(
 const {DeveloperLocationProvider,useSimulation}=require('${root}/src/lib/developer/DeveloperLocation.tsx');
 const {GameProvider,useGame}=require('${root}/src/lib/store.tsx');
 const {CommunityProvider,useCommunity}=require('${root}/src/lib/community/CommunityProvider.tsx');
+const {SessionProvider}=require('${root}/src/lib/supabase/SessionProvider.tsx');
 const {LiveProvider,useLive}=require('${root}/src/lib/live/LiveProvider.tsx');
 const {useExplorationLocation}=require('${root}/src/hooks/useExplorationLocation.ts');
 const {useExplorerGuidance}=require('${root}/src/hooks/useExplorerGuidance.ts');
@@ -127,8 +141,9 @@ function App(){const c=useCommunity(),live=useLive(),game=useGame(),simulation=u
 window.harness={c,live,game,simulation,guide};
 const screen=window.screen;let Screen=screen==='/communaute'?Feed:screen==='/communaute/creer'?Editor:screen==='/communaute/profil'?Profile:screen==='/communaute/importer'?Import:screen==='/communaute/moderation'?Moderation:Detail;
 if(screen.startsWith('/communaute/social-'))window.routeParams={id:screen.split('/').pop()};
+if(screen==='/remote-probe')return React.createElement('main',null,React.createElement('p',{role:'alert'},c.remoteError),React.createElement('p',{id:'remote-count'},String(c.remoteItems.length)),React.createElement('button',{onClick:()=>c.refreshRemote().catch(()=>{})},'Réessayer les parcours'));
 return screen==='/(tabs)'?React.createElement('main',null,React.createElement('h1',null,'Explorer - moteur réel, carte native substituée'),React.createElement('p',null,live.tour.title),React.createElement('p',null,live.tour.stops.map(s=>s.poiId).join(' > '))):React.createElement(Screen,{key:route});}
-createRoot(document.getElementById('root')).render(React.createElement(DeveloperLocationProvider,null,React.createElement(GameProvider,null,React.createElement(CommunityProvider,null,React.createElement(LiveProvider,null,React.createElement(App))))));`,
+createRoot(document.getElementById('root')).render(React.createElement(SessionProvider,null,React.createElement(DeveloperLocationProvider,null,React.createElement(GameProvider,null,React.createElement(CommunityProvider,null,React.createElement(LiveProvider,null,React.createElement(App)))))));`,
 );
 const modules = new Map();
 function resolve(id, from) {
@@ -151,7 +166,8 @@ function collect(id) {
   if (modules.has(id)) return;
   modules.set(id, "");
   let code = mocks.get(id) ?? fs.readFileSync(id, "utf8");
-  if (id.endsWith(".json")) code = "module.exports=" + code;
+  if (/\.(png|jpe?g|mp3|glb)$/.test(id)) code = "module.exports=1";
+  else if (id.endsWith(".json")) code = "module.exports=" + code;
   else if (/\.tsx?$/.test(id))
     code = ts.transpileModule(code, {
       compilerOptions: {
@@ -185,7 +201,7 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
     })
     .listen(0, "127.0.0.1");
   const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+    executablePath: process.env.CHROMIUM_PATH,
     args: ["--no-sandbox"],
   });
   const errors = [];
@@ -193,7 +209,10 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
     });
-    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("pageerror", (e) => {
+      errors.push(String(e));
+      console.error(e);
+    });
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     await page.waitForFunction(
       () => window.harness?.c.ready && window.harness.live.ready,
@@ -360,6 +379,61 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
           (i) => i.title === "Découverte de test",
         ),
     );
+    // Exercise failures and retries on the real provider with substituted HTTP.
+    await go("/remote-probe");
+    await page.evaluate(() => {
+      window.remoteFailure = true;
+      window.setTestAccount("account-a");
+    });
+    await page
+      .getByRole("alert")
+      .filter({ hasText: "Chargement des parcours" })
+      .waitFor();
+    await page.evaluate(() => {
+      window.remoteFailure = false;
+      window.remoteRows = [
+        {
+          id: "remote-route",
+          author_id: "account-a",
+          title: "Lyon",
+          description: "Test",
+          category: null,
+          visibility: "published",
+          created_at: "2026-12-04T12:00:00Z",
+          updated_at: "2026-12-04T12:00:00Z",
+          profiles: null,
+          community_route_stops: [
+            { position: 1, poi_id: "saint-jean" },
+            { position: 2, poi_id: "fourviere" },
+          ],
+        },
+      ];
+    });
+    await page.getByRole("button", { name: "Réessayer les parcours" }).click();
+    await page.waitForFunction(
+      () =>
+        window.harness.c.remoteItems.length === 1 &&
+        !window.harness.c.remoteError,
+    );
+    await page.evaluate(() => {
+      window.remoteFailure = true;
+    });
+    await page.getByRole("button", { name: "Réessayer les parcours" }).click();
+    await page.waitForFunction(() => !!window.harness.c.remoteError);
+    if ((await page.locator("#remote-count").textContent()) !== "1")
+      throw Error("A failed refresh discarded the previously loaded routes");
+    await page.evaluate(() => window.setTestAccount("account-b"));
+    await page.waitForFunction(
+      () =>
+        window.harness.c.remoteItems.length === 0 &&
+        !!window.harness.c.remoteError,
+    );
+    await page.evaluate(() => window.setTestAccount(null));
+    await page.waitForFunction(
+      () =>
+        !window.harness.c.remoteError &&
+        window.harness.c.remoteItems.length === 0,
+    );
     await page.screenshot({
       path: path.join(os.tmpdir(), "vestige-community-local.png"),
       fullPage: true,
@@ -380,6 +454,9 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
             "no imported audio/XP",
             "discovery edit/report/hide/delete",
             "no fake remote activity",
+            "remote route failures are visible and retry clears the error",
+            "failed refresh preserves routes only for the same account",
+            "account changes and sign-out hide prior remote routes and errors",
           ],
           screenshot: path.join(os.tmpdir(), "vestige-community-local.png"),
         },
