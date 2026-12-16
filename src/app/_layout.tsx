@@ -24,6 +24,11 @@ function AppShell() {
           headerBackTitle: "Retour",
         }}
       >
+        <Stack.Screen name="musee" options={{ title: "Mon musée" }} />
+        <Stack.Screen
+          name="essai-lugdunum"
+          options={{ title: "Lugdunum · essai" }}
+        />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="monument/[id]"

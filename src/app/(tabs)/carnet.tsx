@@ -1,3 +1,4 @@
+import { collectedCount } from "../../data/adventures/lugdunum";
 import React, { useState } from "react";
 import { Text, View, Pressable } from "react-native";
 import { router } from "expo-router";
@@ -15,7 +16,7 @@ import {
 } from "../../components/ui";
 import { colors, theme } from "../../theme";
 export default function Carnet() {
-  const { journal, ready, storageError } = useGame();
+  const { journal, ready, storageError, objects, museumError } = useGame();
   const [city, setCity] = useState("Tous");
   const found = monuments
     .filter((m) => journal[m.id])
@@ -23,6 +24,14 @@ export default function Carnet() {
   const shown = city === "Tous" ? found : found.filter((m) => m.city === city);
   return (
     <Page eyebrow="Votre collection" title="Le carnet des découvertes">
+      <Button
+        title={
+          museumError
+            ? "Mon musée"
+            : "Mon musée   ·   " + collectedCount(objects) + " / 3 objets"
+        }
+        onPress={() => router.push("/musee")}
+      />
       <Card>
         <View
           style={{

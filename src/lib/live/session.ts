@@ -35,16 +35,26 @@ export function restoreVisit(
   tour: LiveTour,
 ): VisitSession | null {
   if (raw === null) return null;
+  return checkedVisit(raw, tour.id, tour);
+}
+
+// An unavailable community route can be retained without starting it. Its
+// actual stops must be checked again before it can ever be resumed.
+export function checkedVisit(
+  raw: string,
+  id: string,
+  tour?: LiveTour,
+): VisitSession {
   const s = JSON.parse(raw) as VisitSession;
   if (
     !s ||
     s.version !== 1 ||
-    s.tourId !== tour.id ||
+    s.tourId !== id ||
     !Number.isFinite(s.startedAt) ||
     !Number.isInteger(s.index) ||
     s.index < 0 ||
-    s.index > tour.stops.length ||
-    (s.index === tour.stops.length && s.endedAt === null) ||
+    s.index > (tour?.stops.length ?? 20) ||
+    (tour && s.index === tour.stops.length && s.endedAt === null) ||
     typeof s.paused !== "boolean" ||
     (s.endedAt !== null && !Number.isFinite(s.endedAt)) ||
     !s.outcomes ||
@@ -54,7 +64,9 @@ export function restoreVisit(
     s.autoTriggered.some((v) => typeof v !== "string") ||
     Object.entries(s.outcomes).some(
       ([id, value]) =>
-        !tour.stops.some((p) => p.poiId === id) ||
+        (tour
+          ? !tour.stops.some((p) => p.poiId === id)
+          : !/^[\w-]{1,128}$/.test(id)) ||
         !["consulted", "skipped", "listened"].includes(value),
     )
   )

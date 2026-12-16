@@ -49,6 +49,7 @@ import {
   startVisit,
   advanceVisit,
   restorePreferences,
+  checkedVisit,
   LIVE_PREFS_KEY,
   LIVE_SESSION_KEY,
 } from "./session";
@@ -84,9 +85,7 @@ function useLiveState(
     ? simulationEnabled && previewEpoch === simulationEpoch
     : loaded;
   const session =
-    storedSession && community.ready && !guidedTour(storedSession.tourId)
-      ? null
-      : storedSession;
+    storedSession && !guidedTour(storedSession.tourId) ? null : storedSession;
   const tour = guidedTour(session?.tourId ?? vienneAntique.id) ?? vienneAntique;
   const checkpoints = useRef(emptyCheckpoints());
   const [savedVisits, setSavedVisits] = useState(emptyCheckpoints);
@@ -274,6 +273,16 @@ function useLiveState(
       );
       if (!chosen) return;
       const prior = checkpoints.current.sessions[chosen.id];
+      if (prior) {
+        try {
+          checkedVisit(JSON.stringify(prior), chosen.id, chosen);
+        } catch {
+          setStorageError(
+            "Étapes incompatibles avec la sauvegarde. Données conservées.",
+          );
+          return;
+        }
+      }
       setSession(
         prior && prior.endedAt === null
           ? { ...prior, paused: false }
@@ -287,7 +296,8 @@ function useLiveState(
     (outcome: "consulted" | "skipped" | "listened") => {
       if (!ready || storageError || !scopeAllowed()) return;
       const activeTour = session ? guidedTour(session.tourId) : null;
-      if (!activeTour) return;
+      if (!activeTour || !session || session.paused || session.endedAt !== null)
+        return;
       if (
         !preview &&
         outcome !== "skipped" &&
@@ -303,7 +313,8 @@ function useLiveState(
       stopAudio();
       fence.current = emptyFence();
       setSession((s) =>
-        s ? advanceVisit(s, guidedTour(s.tourId)!, outcome, Date.now()) : s,
+        // A double tap on one stop must never approve or skip its successor.
+        s === session ? advanceVisit(s, activeTour, outcome, Date.now()) : s,
       );
     },
     [
@@ -573,7 +584,8 @@ function useLiveState(
   return {
     preview,
     tour,
-    savedVisit: (id: string) => savedVisits.sessions[id] ?? null,
+    savedVisit: (id: string) =>
+      guidedTour(id) ? (savedVisits.sessions[id] ?? null) : null,
     session: preview && !ready ? null : session,
     ready,
     storageError,

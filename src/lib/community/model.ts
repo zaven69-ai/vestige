@@ -177,12 +177,16 @@ export function parseSocial(
   });
   return { ...s, profile: profile(s.profile) };
 }
-export function shareCode(item: CommunityItem) {
+export function shareCode(item: CommunityItem, shareProfile = false) {
   if (item.visibility !== "local_published")
     throw Error("Ajoutez d’abord cette création au fil local.");
   const payload = {
     version: 1,
-    author: profile(item.author),
+    author: profile(
+      shareProfile && item.owned
+        ? item.author
+        : { ...item.author, bio: "", city: "" },
+    ),
     content: contentFields(item),
   };
   const code = "VESTIGE1:" + encodeURIComponent(JSON.stringify(payload));
@@ -227,6 +231,7 @@ export function communityTours(
   items: CommunityItem[],
   pois: RoutePoi[],
 ): LiveTour[] {
+  const byId = new Map(pois.map((p) => [p.id, p]));
   return items
     .filter(
       (i) =>
@@ -234,7 +239,9 @@ export function communityTours(
         i.contentStatus === "community_published_unverified" &&
         i.visibility === "local_published" &&
         i.poiIds.length >= 2 &&
-        i.poiIds.every((id) => pois.some((p) => p.id === id)),
+        i.poiIds.length <= 20 &&
+        new Set(i.poiIds).size === i.poiIds.length &&
+        i.poiIds.every((id) => byId.has(id)),
     )
     .map((item) => ({
       id: item.id,
@@ -248,7 +255,7 @@ export function communityTours(
         status: "community_published_unverified" as const,
       },
       stops: item.poiIds.map((id) => {
-        const p = pois.find((poi) => poi.id === id)!;
+        const p = byId.get(id)!;
         return {
           poiId: id,
           storyId: "",

@@ -13,7 +13,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "f26df111a1b248e643f9b1ffca9767e755dfabe7d9462485a5b60c9281b1aa9d"
+    "sha256": "9c9961655d13f0f9452a2832f609b58950ca02cb3f9d5ddcdb892453f524b2df"
   },
   {
     "path": "app.json",
@@ -1254,6 +1254,18 @@
   {
     "path": "assets/monuments/miniatures/theatre-lyon/view-7@3x.png",
     "sha256": "eaf8f921482e0a01d33b4690920c510a49898ca3d1d78c15f33f8ffa5063b5cb"
+  },
+  {
+    "path": "assets/museum/accord.mp3",
+    "sha256": "68a0069216a38efd9975f2063545f16f3e21dd082722372adcfa477243e42e9f"
+  },
+  {
+    "path": "assets/museum/fourviere.jpg",
+    "sha256": "1e4634b8967bd6805eded3e42165571bf97c6ada80bbc9a347cfc78f69293ffa"
+  },
+  {
+    "path": "assets/museum/lugdunum.jpg",
+    "sha256": "1a8bdd406fc4b14bf1d3ff8347b6140b946123ad2009b44aea8af0b3532497dc"
   },
   {
     "path": "assets/poi/castle-community_pending.png",
@@ -5020,6 +5032,10 @@
     "sha256": "0dd4daba8df84773565b126bf4977bf7394dd4007376f3292a0a00fff29ca364"
   },
   {
+    "path": "docs/avatars/catia/CATIA-MAP-LUGDUNUM.md",
+    "sha256": "a40d5a68e1b0cd1010f96729cb746e4e6a8ad31091fff71d98652e10ce9366b0"
+  },
+  {
     "path": "docs/avatars/catia/CATIA-MAP-V1.md",
     "sha256": "75874c931f2714ec4e2ff97bdd75e08e56d1f00134d5a298d4778bf0f581d1e8"
   },
@@ -5032,12 +5048,28 @@
     "sha256": "9eb8477d50ac028b007ecebff64b0a16531e2206acb80787bccedb9abda97577"
   },
   {
+    "path": "docs/community/FAVORIS-HORS-LIGNE.md",
+    "sha256": "39c7c5452f167f2e81b0e9cb668147787f19a17648bd51dc134333e7ba005cea"
+  },
+  {
     "path": "docs/community/SUPABASE-ISSUE-13.md",
     "sha256": "496ef788d8e54a73cf5b943c4773ab1a516b2b3d5e9315b8fac43892d3006863"
   },
   {
+    "path": "docs/design/CANUTS-DRAFT-INTEGRATION.md",
+    "sha256": "0b2931f67394146db52b4cae4251bf9355760f3777435a21e58a3f70260256ac"
+  },
+  {
     "path": "docs/design/COMMUNITY-MVP-V1.md",
     "sha256": "19884c29e3aa3bcb1235b5cca1492939593510ddd800643dffe394690846c447"
+  },
+  {
+    "path": "docs/design/DEFIS-LOCAUX.md",
+    "sha256": "f54c64a25a24d1603bde9800e715fd186936dd838cb5fb213ce2024b0da759ae"
+  },
+  {
+    "path": "docs/design/LUGDUNUM-MUSEE-V1.md",
+    "sha256": "3d8a963c97a70e616e00704ca9dfda45cd8e9e96c86879c2604a03d07fa42246"
   },
   {
     "path": "docs/design/LYON-AVENTURES-V1.md",
@@ -5181,7 +5213,7 @@
   },
   {
     "path": "scripts/community/check-community-browser.cjs",
-    "sha256": "dc3ca8c4bef028360e172d0398139b50f5aab5d1a97a168398db112c06d77f0e"
+    "sha256": "b8a85ecf1b8b89f1822a2c9f915e05459a9624471796f9b09ab0ce20db0216a4"
   },
   {
     "path": "scripts/community/check-rls.cjs",
@@ -5197,7 +5229,7 @@
   },
   {
     "path": "scripts/developer/check-simulation-browser.cjs",
-    "sha256": "1d9e386607d5f3a636df25b320dd72ea703a443f323d8ed99353cd8e93ba2c7a"
+    "sha256": "eed767fafcd0b4d4d213eeb2db455b738636b0bcd4854e0a3c382682fa95aa0a"
   },
   {
     "path": "scripts/live/import-george-private.cjs",
@@ -5268,12 +5300,20 @@
     "sha256": "68cc87b7743672f27a234112f0ebf025e2849bfc0143bb0dd9ccc3114eab295b"
   },
   {
+    "path": "src/app/(tabs)/carnet.tsx",
+    "sha256": "a8613f4302607c5926f0fd028367f0536d6af4e253dd291bedf37ca5db092a89"
+  },
+  {
+    "path": "src/app/(tabs)/defis.tsx",
+    "sha256": "f21577e274047262682bf06789b43d33495a892968fb23a5fa14cea238e90459"
+  },
+  {
     "path": "src/app/(tabs)/index.tsx",
-    "sha256": "a69341bea694b8e41553e9b42926030ee21bee59c81c3a973ac0ce5c5fce01cd"
+    "sha256": "24e4f62d482f8bb73ddc5d8d2841cbef0241f1b1c3427c127be8bb047e8d0782"
   },
   {
     "path": "src/app/(tabs)/parcours.tsx",
-    "sha256": "b358f0ca28c78043d1830c6d79e1ad09446e380d52f5938b2ed93bb513f16507"
+    "sha256": "c1426459de8e17a86eb2504f89f720a8dbfc152f53bfd03e00327da85584266b"
   },
   {
     "path": "src/app/(tabs)/profil.tsx",
@@ -5281,7 +5321,7 @@
   },
   {
     "path": "src/app/_layout.tsx",
-    "sha256": "1242e9ae7801444e43a2bcf00f843ec0166fff5dcd287f5f4c2945a750d2935f"
+    "sha256": "e99ef7c0096dce7bbf1d47a439f610ab6e2623f79bcbb0e994892e83f4854ab0"
   },
   {
     "path": "src/app/avatars.tsx",
@@ -5293,15 +5333,15 @@
   },
   {
     "path": "src/app/communaute/[id].tsx",
-    "sha256": "bcb6e37d60a284fcb5f0149504351c6c0ab4ca6bbdf06805e181538dfd0677b1"
+    "sha256": "657d5c2be3543fb47a8558889704916f977ceab1624e5464b8564d31bd0dbd57"
   },
   {
     "path": "src/app/communaute/creer.tsx",
-    "sha256": "7c6533e4259caa08579defe9ec2777d41cac38eb5d39006eb1db248c72ed2ac2"
+    "sha256": "9a41b1ef38db0a233a3c9e2ddadef46df2babe6d1829e517ae79d3bd78fb7712"
   },
   {
     "path": "src/app/communaute/en-ligne.tsx",
-    "sha256": "734b190c16dfa3d7759f858b33207c0dde1a91347de71c17676dbcf92cdfee46"
+    "sha256": "4f0bd7fbeb92c786194731139b705c6b661acb053c1b1bb506f8da247e78e8bc"
   },
   {
     "path": "src/app/communaute/importer.tsx",
@@ -5309,7 +5349,7 @@
   },
   {
     "path": "src/app/communaute/index.tsx",
-    "sha256": "f784ab1484e9c17e90ba51b051a3e810b4210b3a727bc4bb66bebdac47f5f430"
+    "sha256": "dcd9abaad8cdd61e3f6507ba9e37e55eccc32442960b8aa91e93da624a048add"
   },
   {
     "path": "src/app/communaute/moderation.tsx",
@@ -5317,7 +5357,7 @@
   },
   {
     "path": "src/app/communaute/profil.tsx",
-    "sha256": "78167f32181b29728f641957bec4a03ed1996882f132c79fa1b80cddd251fda1"
+    "sha256": "1142e3e961dc21059b1f31cc1b65817de2f2420e87180a306199bdf434b57fba"
   },
   {
     "path": "src/app/contribuer.tsx",
@@ -5328,8 +5368,16 @@
     "sha256": "c3ab9f784ae0a3837b935c566abfabc2639815065bf7c3a9c20860074c100b48"
   },
   {
+    "path": "src/app/essai-lugdunum.tsx",
+    "sha256": "ee6a3c32f91227f7d8a46798533db0b7208f83106d3c3dec047e7b293854e546"
+  },
+  {
     "path": "src/app/monument/[id].tsx",
     "sha256": "4dfd310a532769690efe3ddf79793d749a90b21b8200a49faf24566d60d73c2e"
+  },
+  {
+    "path": "src/app/musee.tsx",
+    "sha256": "5e72f96d6a425532a4e0fe052759215dcf02ad90ed7c28ecf6067ac3b06f27c2"
   },
   {
     "path": "src/app/visite-vienne.tsx",
@@ -5337,7 +5385,7 @@
   },
   {
     "path": "src/components/community/Common.tsx",
-    "sha256": "35afba6dff3d158581d56e5604330627fd474a30ebfe0a6fadcae62c7d1f5af6"
+    "sha256": "bc26d90faa3954697965ff4738f45623be9fdb63080569079263a7213502d3cf"
   },
   {
     "path": "src/components/community/RouteCompletionShare.tsx",
@@ -5361,11 +5409,11 @@
   },
   {
     "path": "src/components/exploration/CatiaMapPreview.tsx",
-    "sha256": "64a5fcdd0c3a2a619fb055dcb6a430a3ff449cf2a441b084cd5ad6b1f816d23d"
+    "sha256": "fbfb2f9baa76f39f41ba4e45c769b1f9642c552c425d400f26946ec4486d4f96"
   },
   {
     "path": "src/components/exploration/CatiaSprite.tsx",
-    "sha256": "79c8c8959492ac55166e9eab6852ea67ae4d37e97e625a98312e84c1d2875902"
+    "sha256": "721eb388a615f89fabbcb598e1be297a28ba2783854a3aba6dd1a384fc129eda"
   },
   {
     "path": "src/components/exploration/HistoricalMarker.tsx",
@@ -5377,15 +5425,15 @@
   },
   {
     "path": "src/components/exploration/MapOptions.tsx",
-    "sha256": "f13ee1feb554728b6efb96caf1729d2ef7ba0addec18269b9a9cf9d34775190c"
+    "sha256": "d6c2fcd4bb615138de13e37edcb6624f823509c0318c563db71c091b3af9ac07"
   },
   {
     "path": "src/components/exploration/MonumentMiniatureMarker.tsx",
-    "sha256": "a50efe33ab5bfa38e253ee95ad2cbc2cf407ebc333ce7852e96d237f39bcbd66"
+    "sha256": "4489ce5ff55d200874dde89bcd2ebf2e1affba8024ceba0267e048ff2ff5f809"
   },
   {
     "path": "src/components/exploration/PlayerMarker.tsx",
-    "sha256": "d247944f753b9bd4d0c3591d202aabdba2722c10f29b8f2a839c204135b28409"
+    "sha256": "4a55f94be2655b6d940032570f6fa656760907c27a2aa51ead6bd10e88d885e0"
   },
   {
     "path": "src/components/exploration/PoiClusterMarker.tsx",
@@ -5397,11 +5445,11 @@
   },
   {
     "path": "src/components/exploration/avatar/useCatiaFrame.ts",
-    "sha256": "99968657e3fd416289ab15dbdf1f55e7aced316fc2cd8f428f9bf02f9166ec76"
+    "sha256": "5bae435f3d768346e914e52fe9b19c8d350e8b201aa2a735fc31d055c9a38e4a"
   },
   {
     "path": "src/components/live/AdventureCard.tsx",
-    "sha256": "ea06dc6289ca700c4dd19244ba5b22687d13f65a8bd3e7322bc96522e61ab26b"
+    "sha256": "d712903ac41f6500d1e012d0147ae6fa7446ac37d00ab086ffbaa99ff9e1929e"
   },
   {
     "path": "src/components/live/ExplorerAudioPlayer.tsx",
@@ -5424,16 +5472,44 @@
     "sha256": "3df90d76d8456eaccd3ba1af99978faec9d856dda0ff0679435c476a256348a1"
   },
   {
+    "path": "src/components/monuments/MiniatureViewer.tsx",
+    "sha256": "746cefd1fa7789c52cc8f83f3e1120f755021605e494b95af9ff455cc1b558a7"
+  },
+  {
     "path": "src/components/monuments/MonumentBottomSheet.tsx",
-    "sha256": "57841fb8ad64b519d93fef7ddeeede39c8a262792d983ce160b887f245510533"
+    "sha256": "ba9622d8b2add6f4589bb9070362d69971f4b36cfc93c0a7973fe4557040c291"
   },
   {
     "path": "src/components/monuments/MonumentDetails.tsx",
-    "sha256": "c516caeb2cd258830a760978654c917c3fbff19f7eecb12bc544431c7284f558"
+    "sha256": "84b32243a4be2e9b34fdac5c8c555f8590f4f45b4d2843bbd2a51a87a74d1268"
+  },
+  {
+    "path": "src/components/museum/Artwork.tsx",
+    "sha256": "ed53c5d4784f188496192975876f7929fc1a1d64a8c206e2f25e46eff249ee74"
+  },
+  {
+    "path": "src/components/museum/ChapterPlay.tsx",
+    "sha256": "cbca5252991c764d369f7e59a96f3a8550a64adac5b9baec2dbd88e0782fea82"
+  },
+  {
+    "path": "src/components/museum/DiscoverySound.tsx",
+    "sha256": "f9d5cf5edf6b32fb33ddcf329643b0374e86aa4f8ef2606cc75f59b719991552"
+  },
+  {
+    "path": "src/components/museum/GuidedChapter.tsx",
+    "sha256": "dcb6d4e675844b089b8a8256ebab26d6c0e305fbcf0273faa38795e3e11803a6"
+  },
+  {
+    "path": "src/components/museum/Mosaic.tsx",
+    "sha256": "4300e9c443e90eeca0e901b13877683e440207a783e3cc7571dc584e4d87bfce"
+  },
+  {
+    "path": "src/components/museum/Rehearsal.tsx",
+    "sha256": "c35b6e73a472a2ec201304545ecdb8bd2fae2288b3747dd91d115aa63dd5abbc"
   },
   {
     "path": "src/components/navigation/ExplorerGuideHUD.tsx",
-    "sha256": "3b7656c5e88ff1d58b966ea7654e8e6b8db54cfd88fa8476949554251eb19d9e"
+    "sha256": "9aacb157ba2713e5dca64cf004aa51c2f1f0b763845336db06a47168c0049dc6"
   },
   {
     "path": "src/components/navigation/GuidedVisitFooter.tsx",
@@ -5476,8 +5552,12 @@
     "sha256": "b2dfb8413000c05879ad2a3b6f1ef4226d2941fe5a274c76a3e48c7bcf26be03"
   },
   {
+    "path": "src/data/adventures/lugdunum.ts",
+    "sha256": "c209f5e006e3d6d0280d320061437a05ff542b07dfb66cc944b998829e587b9c"
+  },
+  {
     "path": "src/data/adventures/lyon.json",
-    "sha256": "9aad2b575dbcdad0565013b9ab7fc31be8a5793633f09f79e8f83cdb398ea4ee"
+    "sha256": "e9273d58c7bdd9eb8c806665cd162b82a4d50d148c2679d7b8d1893705ced656"
   },
   {
     "path": "src/data/imported-pois.json",
@@ -5490,6 +5570,10 @@
   {
     "path": "src/data/live/audioAssets.ts",
     "sha256": "7832911ce4399fb4ec31ef12477a97d898846859ef507d1e51975b163b03aeb3"
+  },
+  {
+    "path": "src/data/live/canuts-drafts.json",
+    "sha256": "62fac77536d377a77c0f20234e102527f10fec2c61540bb025a8c5457340f69b"
   },
   {
     "path": "src/data/live/georgeDemo.ts",
@@ -5513,11 +5597,11 @@
   },
   {
     "path": "src/data/live/stories.json",
-    "sha256": "5479f296c32776e78ca4726be6f8c5e6cc1c49b482d1f4bfcadbf3b6ed8e2baa"
+    "sha256": "5cb95749547cc588d0b2c71ba840b9a3ba9158f3c221cabfaa1adef497c0a79a"
   },
   {
     "path": "src/data/live/tours.ts",
-    "sha256": "58d8a04871dd0167e9b2872403d98f02ffac83d3a7659f1957525b94c45332d2"
+    "sha256": "80e6f164917f745d7087ef319994383a5b60e6c87d82a825f8c44a0ccb9b2968"
   },
   {
     "path": "src/data/live/vienneAntique.ts",
@@ -5560,12 +5644,24 @@
     "sha256": "423cd26e8cbfccce1d872ede4a93d82eed993526d41c172224eb7c8f2c450686"
   },
   {
+    "path": "src/lib/avatars/catiaMotion.ts",
+    "sha256": "93c20d1b7a9f67b4613adcb127d2b5769cee2c82ad2a923842df2c5851e2aece"
+  },
+  {
+    "path": "src/lib/challenges.ts",
+    "sha256": "e620d2558213741795e9bd36f77e7fe5658e3cfb3a207e1b4914f01738f2ff9c"
+  },
+  {
     "path": "src/lib/community/CommunityProvider.tsx",
-    "sha256": "9c53cfc1a864b5524c6c4bf4488e4eeba4fd96619873a88542b1c393df040ed2"
+    "sha256": "59116460141980b5c2e0bb0dc5c5882c8f57c3444aff5606850592ed930353b2"
   },
   {
     "path": "src/lib/community/model.ts",
-    "sha256": "58235975fa9cf5b111d15b99ee3071d5bb6a298a5fd31645f6cff9740446f468"
+    "sha256": "b2457a0d7922e261bd7cc658127e2fa95ad1a08108280ca984c7a808108093ff"
+  },
+  {
+    "path": "src/lib/community/offline.ts",
+    "sha256": "c7bd65c8e208b901d19ae3fcf375da2c5912da577e3ba8f6675c673ccd994710"
   },
   {
     "path": "src/lib/community/store.ts",
@@ -5600,8 +5696,12 @@
     "sha256": "d99115230549fb2613962544a3af3cc2cfad6a149cdc4543a9a1bddd386c38b4"
   },
   {
+    "path": "src/lib/game.ts",
+    "sha256": "6f41dcd3e18c832ef74926efef56f4d3601e8eedf3b04097cda16d0f12527f8f"
+  },
+  {
     "path": "src/lib/live/LiveProvider.tsx",
-    "sha256": "241d880f7f0844310941e6193271598cbfdbcc7c2a72f4bda10315ab95e0d57a"
+    "sha256": "00dfda2988b93c4f5ed4b597e8a9572fd96c2a6b3afe37fc7e01f0a028222df4"
   },
   {
     "path": "src/lib/live/audioPlayback.ts",
@@ -5609,7 +5709,7 @@
   },
   {
     "path": "src/lib/live/checkpoints.ts",
-    "sha256": "09df18b24454ef8f09cad47dfeaac5a35df64a8a008620f98fa6747a746bc2b5"
+    "sha256": "a08f5e061a7f99d564b3382adab443d8ed4ce365d57ebe53275a23c5337bd3f9"
   },
   {
     "path": "src/lib/live/eligibility.ts",
@@ -5629,7 +5729,7 @@
   },
   {
     "path": "src/lib/live/session.ts",
-    "sha256": "4b32a56256394d6205985d239ed74e14a78aae56bd65cd9afd8e7fe7925ca569"
+    "sha256": "e668986ebe6bb9d5099953233048662aee9a9cef7150f91d6e6f57732e25a52c"
   },
   {
     "path": "src/lib/live/types.ts",
@@ -5646,6 +5746,18 @@
   {
     "path": "src/lib/miniatures/policy.ts",
     "sha256": "f430cd4d56d39e04c34acf51f177dd545f81ab73323f8981d4680c387ea97d6c"
+  },
+  {
+    "path": "src/lib/miniatures/rotation.ts",
+    "sha256": "fcbfdf9ed5814c0b84f83f796edd32b285a5a0002ea6b03c81a372e51f22cb0d"
+  },
+  {
+    "path": "src/lib/museum/mosaic.ts",
+    "sha256": "0cca460bce1cb09d917f62c2df8cba6c51b2fd1e444d3d09e44e4cb82b8b8692"
+  },
+  {
+    "path": "src/lib/museum/rewards.ts",
+    "sha256": "087b0818b3b2815e7868eed5ab715c21988583971439cf98e45287b477008916"
   },
   {
     "path": "src/lib/navigation/explorer.ts",
@@ -5673,7 +5785,7 @@
   },
   {
     "path": "src/lib/store.tsx",
-    "sha256": "5b5a2d503ba31b21b996143cca919cbe386fe0cedfbc4c2812823136616e02d6"
+    "sha256": "283b78f96a02f21a64822fd6afe921718fc40e8826470ac960ab30397f226072"
   },
   {
     "path": "src/lib/supabase/SessionProvider.tsx",
@@ -5709,15 +5821,31 @@
   },
   {
     "path": "tests/adventures.test.ts",
-    "sha256": "e290c50aa70dac74ff67d767d5480ada1c1f1b47ac84aa29fed397b4d02e8179"
+    "sha256": "a6bc70db3c28cd3c4679112ca63ce2da9b050d0070afafc4a0c0423da95c6fdb"
+  },
+  {
+    "path": "tests/canuts-draft.test.ts",
+    "sha256": "0955c3df093eebd8689c33278ee0033a7d016ef47a86311a5e4c8a177b46920f"
   },
   {
     "path": "tests/catia-map.test.ts",
     "sha256": "2e60bfad88d562816de18a8708af34a5d90aac094e855369e61ca8018b18e4d3"
   },
   {
+    "path": "tests/catia-motion.test.ts",
+    "sha256": "64b1302c8f77c840aff3a58183cbfef0e0812ae4260fa259055f3124afaaf4dc"
+  },
+  {
     "path": "tests/catia.test.ts",
     "sha256": "aebd514602c978c5b30a4cfc1011f05e058b9cccb179e4ecedd15bd1291cf6dd"
+  },
+  {
+    "path": "tests/challenges.test.ts",
+    "sha256": "23065d04245938ff4027e0c6ff62fa423f0798e1ee2e6b49f2ef57fb42e8004d"
+  },
+  {
+    "path": "tests/community-offline.test.ts",
+    "sha256": "c32ebcff180f12a22a0ac7b9ad863d39da9e09ccae4097bd586e7143d7691494"
   },
   {
     "path": "tests/community.test.ts",
@@ -5757,11 +5885,19 @@
   },
   {
     "path": "tests/live.test.ts",
-    "sha256": "f0bf248a61cc30462643674ccccbc89aeb4db6a9e3a1d6b63ed0ea8861fcac1f"
+    "sha256": "a1af2cc6bfafce361f847157eb8b63a6b53621e26cc6e9b73227915a6eb0c557"
+  },
+  {
+    "path": "tests/lugdunum.test.ts",
+    "sha256": "fffc026d3f379429c64e154830c8cfbd9277263ba0e3b1acd991ad08a101b019"
   },
   {
     "path": "tests/lyon-demo.test.ts",
     "sha256": "12f0ceca3162176b9a820181fdc5695e840376686bb8570713a87bccbe18dec2"
+  },
+  {
+    "path": "tests/miniature-rotation.test.ts",
+    "sha256": "40334b1446c3866556e40c7fb9bc781096faba1320194a7efb9d5dc4d6319d0d"
   },
   {
     "path": "tests/monument-miniature.test.ts",

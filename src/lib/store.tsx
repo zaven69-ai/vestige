@@ -1,3 +1,10 @@
+import {
+  initializeMuseum,
+  claimObject,
+  activeChapter,
+  type Attempt,
+  type CollectionResult,
+} from "./museum/rewards";
 import { useSimulationController } from "./developer/DeveloperLocation";
 import { initializeProgress, loadProgress, recordDiscovery } from "./progress";
 import { progressDatabase } from "./progressDatabase";
@@ -26,6 +33,12 @@ type State = {
     id: string,
   ) => Promise<"ok" | "already" | "gps" | "storage" | "simulation">;
   xp: number;
+  objects: string[];
+  museumError: boolean;
+  solve: (
+    attempt: Attempt,
+    currentStage: () => boolean,
+  ) => Promise<CollectionResult>;
 };
 const Context = createContext<State | null>(null);
 const KEY = "vestige.journal.v1";
@@ -41,6 +54,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const watch = useRef<Location.LocationSubscription | null>(null),
     generation = useRef(0),
     mounted = useRef(true);
+  const [objects, setObjects] = useState<string[]>([]);
+  const [museumError, setMuseumError] = useState(false);
+  const lastDeviceFix = useRef<Fix | null>(null);
+  const updateDeviceFix = useCallback((value: Fix | null) => {
+    lastDeviceFix.current = value;
+    setFix(value);
+  }, []);
   const saving = useRef(false);
   useEffect(() => {
     progressDatabase()
@@ -54,6 +74,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         journalRef.current = snapshot.journal;
         setJournal(snapshot.journal);
         setXP(snapshot.xp);
+        try {
+          setObjects(await initializeMuseum(db));
+        } catch {
+          // A museum failure must not lock older saves or the rest of Explorer.
+          setMuseumError(true);
+        }
         setReady(true);
       })
       .catch(() =>
@@ -66,7 +92,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const token = ++generation.current;
     watch.current?.remove();
     watch.current = null;
-    setFix(null);
+    updateDeviceFix(null);
     setGPS("Recherche du GPS…");
     try {
       const permission = await Location.requestForegroundPermissionsAsync();
@@ -89,7 +115,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         },
         (location) => {
           if (mounted.current && token === generation.current) {
-            setFix({
+            updateDeviceFix({
+              mocked: location.mocked,
               latitude: location.coords.latitude,
               longitude: location.coords.longitude,
               accuracy: location.coords.accuracy,
@@ -102,7 +129,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         },
         () => {
           if (mounted.current && token === generation.current) {
-            setFix(null);
+            updateDeviceFix(null);
             setGPS("GPS indisponible · réessayez");
           }
         },
@@ -112,11 +139,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       else subscription.remove();
     } catch {
       if (mounted.current && token === generation.current) {
-        setFix(null);
+        updateDeviceFix(null);
         setGPS("GPS indisponible · réessayez");
       }
     }
-  }, []);
+  }, [updateDeviceFix]);
   useEffect(() => {
     mounted.current = true;
     const sub = AppState.addEventListener("change", (state) => {
@@ -124,7 +151,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         generation.current++;
         watch.current?.remove();
         watch.current = null;
-        setFix(null);
+        updateDeviceFix(null);
         setGPS("GPS en pause");
       } else {
         void Location.getForegroundPermissionsAsync()
@@ -141,7 +168,54 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       watch.current?.remove();
       sub.remove();
     };
-  }, [requestGPS]);
+  }, [requestGPS, updateDeviceFix]);
+  const solve: State["solve"] = async (attempt, currentStage) => {
+    if (!ready || storageError || museumError || saving.current)
+      return { status: "storage" };
+    const chapter = activeChapter(attempt.tour, attempt.session);
+    const site = monuments.find((m) => m.id === chapter?.poiId);
+    if (
+      !site ||
+      !simulation.canCommitRealProgress() ||
+      attempt.preview ||
+      !currentStage()
+    )
+      return { status: "unavailable" };
+    const epoch = simulation.getSnapshot().epoch;
+    const generationAtStart = generation.current;
+    saving.current = true;
+    try {
+      const result = await claimObject(
+        await progressDatabase(),
+        attempt,
+        site,
+        () => ({
+          now: Date.now(),
+          fix: lastDeviceFix.current,
+          foreground:
+            mounted.current &&
+            AppState.currentState === "active" &&
+            generation.current === generationAtStart &&
+            currentStage(),
+          simulation:
+            !simulation.canCommitRealProgress() ||
+            simulation.getSnapshot().epoch !== epoch,
+        }),
+      );
+      if (result.status !== "ok") return { status: result.status };
+      const next = result.snapshot;
+      journalRef.current = next.journal;
+      setJournal(next.journal);
+      setXP(next.xp);
+      setObjects(next.objects);
+      return { status: next.repeat ? "repeat" : "saved", xp: next.gained };
+    } catch {
+      return { status: "storage" };
+    } finally {
+      saving.current = false;
+    }
+  };
+
   const discover: State["discover"] = async (id) => {
     if (!simulation.canCommitRealProgress()) return "simulation";
     if (!ready || storageError || saving.current) return "storage";
@@ -172,6 +246,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     <Context.Provider
       value={{
         journal,
+        objects,
+        museumError,
+        solve,
         ready,
         storageError,
         fix,

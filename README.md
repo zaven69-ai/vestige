@@ -2,23 +2,24 @@
 
 Application mobile de découverte historique de Lyon et Vienne, avec carte, fiches sourcées, parcours et progression locale. Projet Expo SDK 58, React Native, TypeScript et Expo Router.
 
-## Version à récupérer
+## Jouer à Lugdunum sur la branche de développement
 
-Le développement cumulatif, les comptes et le partage en ligne sont sur `codex/issue-13-supabase`, dans la [PR #14](https://github.com/zaven69-ai/vestige/pull/14). La branche `main` contient encore le README initial. Les PR précédentes restent ouvertes.
+**Les voix de Fourvière** ajoute trois énigmes originales, trois pièces virtuelles, un musée et un atelier de mosaïque au parcours lyonnais. Dans **Parcours**, toucher **Essayer sans GPS** à la maison ou **Commencer** à Fourvière. Seule la visite sur place permet de remplir le musée dans **Carnet**. [Guide de jeu, sources et protocole de test](docs/design/LUGDUNUM-MUSEE-V1.md).
+
+Utiliser Node 24 et Expo Go compatible SDK 58. Pour préserver un dossier existant, récupérer la branche dans un nouveau dossier. Sous Windows, ouvrir PowerShell et lancer les commandes suivantes.
 
 ```powershell
-git fetch origin
-git switch codex/issue-13-supabase
-git pull --ff-only origin codex/issue-13-supabase
-npm ci
-if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
-notepad .env.local
-npm run start:tunnel
+git clone --branch codex/lugdunum-musee-v1 --single-branch https://github.com/zaven69-ai/vestige.git Vestige-Lugdunum
+cd Vestige-Lugdunum
+npm.cmd ci
+npx.cmd expo start --lan --clear
 ```
 
-Utiliser Node 24 et Expo Go compatible SDK 58. Renseigner la clé publique Publishable dans `.env.local` depuis les paramètres API du projet Supabase existant. Ce fichier est ignoré par Git. Redémarrer Metro après un changement de configuration. Le tunnel Expo peut demander `npx expo login`. Sur le même réseau, `npx expo start --lan --clear` est aussi disponible.
+Connecter le téléphone au même réseau Wi-Fi. Scanner le QR avec Appareil photo sur iPhone ou avec Expo Go sur Android. Si ce réseau bloque la connexion, la commande `npm.cmd run start:tunnel` peut demander une connexion à Expo. Autre possibilité, extraire le [ZIP de développement](https://github.com/zaven69-ai/vestige/archive/refs/heads/codex/lugdunum-musee-v1.zip) et commencer à la commande `npm.cmd ci` dans le dossier contenant `package.json`.
 
-Pour une première récupération sans Git, télécharger le [ZIP de la branche complète](https://github.com/zaven69-ai/vestige/archive/refs/heads/codex/issue-13-supabase.zip), puis exécuter les commandes à partir de `npm ci` dans le dossier contenant `package.json`. Pour mettre à jour un dossier ZIP existant, consulter la procédure cumulative dans les guides. Conserver les données de l'application pour vérifier la migration du carnet.
+Aucune configuration Supabase n’est nécessaire pour jouer en local. Pour les essais des fonctions distantes, utiliser uniquement les paramètres publics d’un projet de test dans `.env.local` selon `.env.example`. Redémarrer Metro après un changement de configuration. Ne jamais coller une clé serveur dans l’application.
+
+La branche isolée reprend `codex/issue-13-supabase` ([PR #14](https://github.com/zaven69-ai/vestige/pull/14)) et le brouillon des Canuts. Les étapes déjà publiées, Vienne et les règles de validation de George sont conservées.
 
 ## Fonctionnement disponible sur la branche
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, Platform, Easing } from "react-native";
 import { Marker, type MapMarker } from "react-native-maps";
 import type { Fix } from "../../lib/game";
@@ -21,6 +21,8 @@ export function PlayerMarker({
   character = "catia",
   animate = true,
   simulated = false,
+  visible = true,
+  discoveryCount,
 }: {
   fix: Fix;
   direction: number | null;
@@ -30,10 +32,14 @@ export function PlayerMarker({
   character?: MapPlayerChoice;
   animate?: boolean;
   simulated?: boolean;
+  visible?: boolean;
+  discoveryCount?: number;
 }) {
+  const showing = active && visible;
   const catiaPhase = useCatiaMovement(
     fix,
-    active && animate && character === "catia",
+    showing && animate && !reducedMotion && character === "catia",
+    simulated,
   );
   const { pack, activeChoice, packVersion } = useAvatarPreferences();
   const [initialPoint] = useState(() => ({
@@ -46,24 +52,27 @@ export function PlayerMarker({
   }));
   const marker = useRef<MapMarker | null>(null),
     previous = useRef(fix);
+  const redraw = useCallback(() => marker.current?.redraw(), []);
   const facing = avatarFacing(direction, mapHeading);
   const ready = useAvatarAssets(
     facing,
-    active && !reducedMotion && character !== "catia",
+    showing && !reducedMotion && character !== "catia",
     pack.sprites,
     `${activeChoice}:${packVersion}`,
   );
   const frame = useAvatarFrame(
     fix,
-    active && character !== "catia",
+    showing && character !== "catia",
     reducedMotion,
     ready,
   );
   const pose =
-    active && !reducedMotion && ready
+    showing && !reducedMotion && ready
       ? frame
       : { phase: "idle" as const, frame: 0 };
   const image = pack.sprites[facing][pose.phase][pose.frame];
+  const travel = useRef<Animated.CompositeAnimation | null>(null);
+  useEffect(() => () => travel.current?.stop(), []);
   useEffect(() => {
     const motion = simulated
       ? fix.timestamp <= previous.current.timestamp
@@ -74,14 +83,28 @@ export function PlayerMarker({
           ? "snap"
           : "animate"
       : avatarMotion(previous.current, fix, reducedMotion);
-    if (motion === "hold") return;
-    previous.current = fix;
-    const point = { latitude: fix.latitude, longitude: fix.longitude };
+    // A sub-threshold fix should not interrupt an interpolation in progress.
+    if (motion === "hold" && ((showing && !reducedMotion) || !travel.current))
+      return;
+    if (motion !== "hold") previous.current = fix;
+    travel.current?.stop();
+    travel.current = null;
+    const point = {
+      latitude: previous.current.latitude,
+      longitude: previous.current.longitude,
+    };
     const duration =
-      motion === "snap" || !active ? 0 : simulated ? 250 : theme.motion.travel;
+      motion !== "animate" || !showing
+        ? 0
+        : simulated
+          ? 250
+          : theme.motion.travel;
     if (Platform.OS === "android")
       marker.current?.animateMarkerToCoordinate(point, duration);
-    else {
+    else if (!duration) {
+      coordinate.latitude.setValue(point.latitude);
+      coordinate.longitude.setValue(point.longitude);
+    } else {
       const config = {
         duration,
         easing: Easing.linear,
@@ -97,10 +120,12 @@ export function PlayerMarker({
           toValue: point.longitude,
         }),
       ]);
-      animation.start();
-      return () => animation.stop();
+      travel.current = animation;
+      animation.start(() => {
+        if (travel.current === animation) travel.current = null;
+      });
     }
-  }, [coordinate, fix, reducedMotion, active, simulated]);
+  }, [coordinate, fix, reducedMotion, showing, simulated]);
   const isCatia = character === "catia";
   const spec = isCatia ? catiaMapSpec : avatarSpec;
   // Catia is a single animated PNG view; no GL context is mounted on the map.
@@ -116,7 +141,8 @@ export function PlayerMarker({
     zIndex: 100,
     rotation: 0,
     flat: false,
-    tracksViewChanges: isCatia && active && animate && !reducedMotion,
+    // The sprite requests a redraw after each PNG load or glint step.
+    tracksViewChanges: false,
     tappable: false,
     identifier: "vestige-player",
     accessibilityLabel: simulated
@@ -128,12 +154,15 @@ export function PlayerMarker({
   const sprite = isCatia ? (
     <CatiaSprite
       facing={facing}
-      phase={
-        simulated ? ((fix.speed ?? 0) >= 0.6 ? "walk" : "idle") : catiaPhase
+      relativeHeading={direction === null ? undefined : direction - mapHeading}
+      phase={catiaPhase}
+      speed={fix.speed}
+      discoveryCount={
+        simulated || !animate || !visible ? undefined : discoveryCount
       }
-      active={active && animate}
+      active={showing && animate}
       reducedMotion={reducedMotion}
-      onLoad={() => marker.current?.redraw()}
+      onLoad={redraw}
     />
   ) : null;
   return Platform.OS === "android" ? (

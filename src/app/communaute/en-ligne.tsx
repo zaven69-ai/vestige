@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Badge, Button, Card, Page, s } from "../../components/ui";
 import { ErrorNotice, Field } from "../../components/community/Common";
 import { useCommunity } from "../../lib/community/CommunityProvider";
+import { onlineTourId } from "../../lib/community/offline";
 import type { CommunityItem } from "../../lib/community/model";
 import { useLive } from "../../lib/live/LiveProvider";
 import { supabase } from "../../lib/supabase/client";
@@ -147,6 +148,18 @@ function OnlineFeed({ account }: { account: string }) {
   const { setError } = request;
   const [posts, setPosts] = useState<Post[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
+  const [onlySaved, setOnlySaved] = useState(false);
+  const routes = onlySaved
+    ? community.remoteItems.filter((item) => saved.includes(item.id))
+    : community.remoteItems;
+
+  function launch(id: string, command: number) {
+    live.begin(onlineTourId(account, id));
+    router.navigate({
+      pathname: "/(tabs)",
+      params: { guide: "start", command: String(command) },
+    });
+  }
   const [profile, setProfile] = useState<Profile | null>(null);
   const [reports, setReports] = useState<{ id: string; reason: string }[]>([]);
   const [report, setReport] = useState("");
@@ -202,19 +215,23 @@ function OnlineFeed({ account }: { account: string }) {
         .select("username,display_name,bio")
         .eq("id", account)
         .single<Profile>(),
-    ]).then(([postResult, savedResult, reportResult, profileResult]) => {
-      if (!active) return;
-      const error =
-        postResult.error ??
-        savedResult.error ??
-        reportResult.error ??
-        profileResult.error;
-      if (error) setError(message(error));
-      setPosts(postResult.data ?? []);
-      setSaved((savedResult.data ?? []).map((row) => row.route_id));
-      setReports(reportResult.data ?? []);
-      setProfile(profileResult.data);
-    });
+    ])
+      .then(([postResult, savedResult, reportResult, profileResult]) => {
+        if (!active) return;
+        const error =
+          postResult.error ??
+          savedResult.error ??
+          reportResult.error ??
+          profileResult.error;
+        if (error) setError(message(error));
+        setPosts(postResult.data ?? []);
+        setSaved((savedResult.data ?? []).map((row) => row.route_id));
+        setReports(reportResult.data ?? []);
+        setProfile(profileResult.data);
+      })
+      .catch((error) => {
+        if (active) setError(message(error));
+      });
     return () => {
       active = false;
     };
@@ -290,6 +307,64 @@ function OnlineFeed({ account }: { account: string }) {
     <>
       <ErrorNotice message={request.error} />
       <ErrorNotice message={community.remoteError} />
+      <ErrorNotice message={community.offlineError} />
+      {community.offlineError && (
+        <Button
+          title="Réinitialiser les copies hors ligne"
+          secondary
+          onPress={() =>
+            Alert.alert(
+              "Effacer les étapes téléchargées ?",
+              "Vos favoris en ligne et votre progression seront conservés.",
+              [
+                { text: "Annuler", style: "cancel" },
+                {
+                  text: "Effacer",
+                  style: "destructive",
+                  onPress: () => void request.run(community.clearOffline),
+                },
+              ],
+            )
+          }
+        />
+      )}
+      {community.offline.length > 0 && (
+        <Card>
+          <Badge tone="turquoise">
+            Sur cet appareil · {community.offline.length}
+          </Badge>
+          <Text style={s.heading}>Mes étapes hors ligne</Text>
+          <Text style={s.caption}>
+            Parcours communautaires non vérifiés, liés à votre compte. La carte
+            et le calcul du trajet peuvent nécessiter une connexion.
+          </Text>
+          {community.offline.map((item) => (
+            <Card key={item.id}>
+              <Text style={s.body}>{item.title}</Text>
+              {item.poiIds.map((id, index) => (
+                <Text key={id} style={s.caption}>
+                  {index + 1}. {monuments.find((poi) => poi.id === id)?.name}
+                </Text>
+              ))}
+              <Button
+                title="Explorer ces étapes"
+                disabled={
+                  !live.ready || !community.toursReady || !!live.storageError
+                }
+                onPress={() => launch(item.id, Date.now())}
+              />
+              <Button
+                title="Retirer la copie hors ligne"
+                secondary
+                disabled={request.busy}
+                onPress={() =>
+                  void request.run(() => community.setOffline(item.id, false))
+                }
+              />
+            </Card>
+          ))}
+        </Card>
+      )}
       <Button
         secondary
         title="Se déconnecter"
@@ -465,7 +540,21 @@ function OnlineFeed({ account }: { account: string }) {
         max={1000}
       />
       <Text style={s.heading}>Parcours en ligne</Text>
-      {community.remoteItems.map((item) => (
+      <Button
+        secondary
+        title={
+          onlySaved
+            ? "Tous les parcours"
+            : `Mes favoris en ligne · ${saved.length}`
+        }
+        onPress={() => setOnlySaved((value) => !value)}
+      />
+      {onlySaved && !routes.length && (
+        <Text style={s.caption}>
+          Aucun favori chargé. Actualisez le fil ou enregistrez un parcours.
+        </Text>
+      )}
+      {routes.map((item) => (
         <Card key={item.id}>
           <Text style={s.heading}>{item.title}</Text>
           <Badge tone="coral">
@@ -488,24 +577,24 @@ function OnlineFeed({ account }: { account: string }) {
                 title="Lancer dans Explorer"
                 disabled={
                   !live.ready ||
+                  !community.toursReady ||
                   !!live.storageError ||
+                  item.poiIds.length < 2 ||
+                  item.poiIds.length > 20 ||
+                  new Set(item.poiIds).size !== item.poiIds.length ||
                   !item.poiIds.every((id) =>
                     monuments.some((poi) => poi.id === id),
                   )
                 }
-                onPress={() => {
-                  live.begin(item.id);
-                  router.navigate({
-                    pathname: "/(tabs)",
-                    params: { guide: "start", command: String(Date.now()) },
-                  });
-                }}
+                onPress={() => launch(item.id, Date.now())}
               />
               <Button
                 secondary
                 title={
                   saved.includes(item.id)
-                    ? "Retirer des favoris"
+                    ? community.offline.some((route) => route.id === item.id)
+                      ? "Retirer des favoris et de l’appareil"
+                      : "Retirer des favoris"
                     : "Enregistrer le parcours"
                 }
                 disabled={request.busy}
@@ -522,10 +611,40 @@ function OnlineFeed({ account }: { account: string }) {
                           { ignoreDuplicates: true },
                         );
                     if (error) throw error;
+                    if (
+                      saved.includes(item.id) &&
+                      community.offline.some((route) => route.id === item.id)
+                    )
+                      await community.setOffline(item.id, false);
                     await load();
                   })
                 }
               />
+              {saved.includes(item.id) &&
+                (community.offline.some((route) => route.id === item.id) ? (
+                  <Badge tone="turquoise">Étapes disponibles hors ligne</Badge>
+                ) : (
+                  <>
+                    <Text style={s.caption}>
+                      Gardez la liste ordonnée des lieux sur cet appareil. Les
+                      récits et profils restent en ligne.
+                    </Text>
+                    <Button
+                      secondary
+                      title="Télécharger les étapes"
+                      disabled={
+                        request.busy ||
+                        !!community.remoteError ||
+                        !!community.offlineError
+                      }
+                      onPress={() =>
+                        void request.run(() =>
+                          community.setOffline(item.id, true),
+                        )
+                      }
+                    />
+                  </>
+                ))}
               <Button
                 secondary
                 title="Signaler ce parcours"

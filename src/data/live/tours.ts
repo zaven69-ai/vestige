@@ -43,7 +43,7 @@ export const navigationTours: LiveTour[] = [
       subtitle: a.summary,
       stops: a.steps.map((s) => ({
         poiId: s.poiId,
-        storyId: "",
+        storyId: liveStories.find((story) => story.poiId === s.poiId)?.id ?? "",
         approach: s.approach,
         access: s.access,
         sourceUrl: s.sources[0],

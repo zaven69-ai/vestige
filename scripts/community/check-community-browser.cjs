@@ -24,15 +24,18 @@ const mock = (id, code) => mocks.set(id, code);
 mock(
   path.join(root, "src/lib/supabase/SessionProvider.tsx"),
   `const React=require('react');const Context=React.createContext({ready:true,session:null});
-exports.SessionProvider=({children})=>{const [account,setAccount]=React.useState(null);window.setTestAccount=setAccount;return React.createElement(Context.Provider,{value:{ready:true,session:account?{user:{id:account}}:null}},children)};
+exports.SessionProvider=({children})=>{const [account,setAccount]=React.useState(sessionStorage.getItem('offlineAccount'));window.setTestAccount=setAccount;return React.createElement(Context.Provider,{value:{ready:true,session:account?{user:{id:account}}:null}},children)};
 exports.useSupabaseSession=()=>React.useContext(Context);`,
 );
 mock(
   path.join(root, "src/lib/supabase/client.ts"),
-  `exports.supabase={from:()=>({select:()=>({order:()=>({returns:async()=>{
-if(window.remoteFailure)return {data:null,error:new Error('Network unavailable')};
-return {data:window.remoteRows||[],error:null};
-}})})})};`,
+  `window.remoteFailure=!!sessionStorage.getItem("offlineAccount");
+exports.supabase={from:table=>({select:()=>{
+  const data=table==='community_routes' ? (window.remoteRows||[]) :
+    table==='saved_community_routes' ? (window.testFavorites||[]) : [];
+  const result=Promise.resolve(window.remoteFailure ? {data:null,error:new Error('Network unavailable')} : {data,error:null});
+  return Object.assign(result,{order:()=>result,returns:()=>result,eq:()=>result,single:()=>Promise.resolve({data:null,error:null})});
+}})};`,
 );
 mock(
   "react-native",
@@ -130,6 +133,7 @@ const {SessionProvider}=require('${root}/src/lib/supabase/SessionProvider.tsx');
 const {LiveProvider,useLive}=require('${root}/src/lib/live/LiveProvider.tsx');
 const {useExplorationLocation}=require('${root}/src/hooks/useExplorationLocation.ts');
 const {useExplorerGuidance}=require('${root}/src/hooks/useExplorerGuidance.ts');
+const Online=require('${root}/src/app/communaute/en-ligne.tsx').default;
 const Feed=require('${root}/src/app/communaute/index.tsx').default;
 const Editor=require('${root}/src/app/communaute/creer.tsx').default;
 const Detail=require('${root}/src/app/communaute/[id].tsx').default;
@@ -139,7 +143,7 @@ const Moderation=require('${root}/src/app/communaute/moderation.tsx').default;
 window.appListeners=[];window.storage=JSON.parse(sessionStorage.getItem('saved')||'{}');window.storageWrites=[];window.journal={};window.xp=0;window.discoveryWrites=0;window.permission=true;window.routeParams={};window.screen='/communaute';
 function App(){const c=useCommunity(),live=useLive(),game=useGame(),simulation=useSimulation(),location=useExplorationLocation(),guide=useExplorerGuidance(window.screen==='/(tabs)',location.position);const [route,setRoute]=React.useState(window.screen);React.useEffect(()=>{const f=()=>setRoute(window.screen+JSON.stringify(window.routeParams));window.addEventListener('route',f);return()=>window.removeEventListener('route',f)},[]);
 window.harness={c,live,game,simulation,guide};
-const screen=window.screen;let Screen=screen==='/communaute'?Feed:screen==='/communaute/creer'?Editor:screen==='/communaute/profil'?Profile:screen==='/communaute/importer'?Import:screen==='/communaute/moderation'?Moderation:Detail;
+const screen=window.screen;let Screen=screen==='/communaute/en-ligne'?Online:screen==='/communaute'?Feed:screen==='/communaute/creer'?Editor:screen==='/communaute/profil'?Profile:screen==='/communaute/importer'?Import:screen==='/communaute/moderation'?Moderation:Detail;
 if(screen.startsWith('/communaute/social-'))window.routeParams={id:screen.split('/').pop()};
 if(screen==='/remote-probe')return React.createElement('main',null,React.createElement('p',{role:'alert'},c.remoteError),React.createElement('p',{id:'remote-count'},String(c.remoteItems.length)),React.createElement('button',{onClick:()=>c.refreshRemote().catch(()=>{})},'Réessayer les parcours'));
 return screen==='/(tabs)'?React.createElement('main',null,React.createElement('h1',null,'Explorer - moteur réel, carte native substituée'),React.createElement('p',null,live.tour.title),React.createElement('p',null,live.tour.stops.map(s=>s.poiId).join(' > '))):React.createElement(Screen,{key:route});}
@@ -272,6 +276,13 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
     );
     if (!code?.startsWith("VESTIGE1:"))
       throw Error("Native share adapter did not receive portable code");
+    if (
+      JSON.parse(decodeURIComponent(code.slice(9))).author.bio ||
+      (await page.evaluate(() => window.shared.message.includes("exp://")))
+    )
+      throw Error(
+        "Default share included profile details or the Expo development URL",
+      );
     const ownedId = await page.evaluate(
       () => window.harness.c.state.items[0].id,
     );
@@ -434,6 +445,86 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
         !window.harness.c.remoteError &&
         window.harness.c.remoteItems.length === 0,
     );
+    // A public favorite is loaded through the existing Supabase adapter. No
+    // real account, location, backend request or production data is used.
+    const accountA = "aec369c0-38be-4b6a-9b25-5070b87bd1ee";
+    const accountB = "a26042ab-c094-476b-8097-9023a14c3a45";
+    const routeId = "11b5773c-3abb-42da-9b35-9b304895120b";
+    const scopedId = `online:${accountA}:${routeId}`;
+    await go("/communaute/en-ligne");
+    await page.evaluate(
+      ({ accountA, routeId }) => {
+        window.remoteFailure = false;
+        window.remoteRows[0].id = routeId;
+        window.testFavorites = [{ route_id: routeId }];
+        window.setTestAccount(accountA);
+      },
+      { accountA, routeId },
+    );
+    await page
+      .getByRole("button", { name: "Mes favoris en ligne · 1" })
+      .click();
+    await page.getByRole("button", { name: "Télécharger les étapes" }).click();
+    await page.getByRole("button", { name: "Explorer ces étapes" }).waitFor();
+    await page.evaluate((account) => {
+      sessionStorage.setItem("saved", JSON.stringify(window.storage));
+      sessionStorage.setItem("offlineAccount", account);
+    }, accountA);
+    await page.reload();
+    await page.waitForFunction(
+      () =>
+        window.harness?.live.ready &&
+        window.harness.c.offline.length === 1 &&
+        !!window.harness.c.remoteError,
+    );
+    await go("/communaute/en-ligne");
+    await page.getByRole("button", { name: "Explorer ces étapes" }).click();
+    await page.waitForFunction(
+      (id) => window.harness.live.session?.tourId === id,
+      scopedId,
+    );
+    if (
+      !(await page.evaluate(
+        () =>
+          window.harness.live.tour.stops.map((stop) => stop.poiId).join(",") ===
+            "saint-jean,fourviere" &&
+          window.harness.live.tour.stops.every((stop) => !stop.storyId) &&
+          !window.harness.game.xp,
+      ))
+    )
+      throw Error(
+        "Offline launch changed stop order, narration policy or progression",
+      );
+    await page.evaluate(() => window.harness.live.advance("skipped"));
+    await page.waitForFunction(() => window.harness.live.session?.index === 1);
+    await page.evaluate((account) => window.setTestAccount(account), accountB);
+    await page.waitForFunction(
+      (id) =>
+        window.harness.c.toursReady &&
+        window.harness.c.offline.length === 0 &&
+        !window.harness.live.session &&
+        !window.harness.live.savedVisit(id) &&
+        !window.harness.live.storageError,
+      scopedId,
+    );
+    await page.evaluate((account) => window.setTestAccount(account), accountA);
+    await go("/communaute/en-ligne");
+    await page.getByRole("button", { name: "Explorer ces étapes" }).click();
+    await page.waitForFunction(
+      (id) =>
+        window.harness.live.session?.tourId === id &&
+        window.harness.live.session.index === 1,
+      scopedId,
+    );
+    await go("/communaute/en-ligne");
+    await page
+      .getByRole("button", { name: "Retirer la copie hors ligne" })
+      .click();
+    await page.waitForFunction(
+      () => !window.harness.c.offline.length && !window.harness.live.session,
+    );
+    await page.evaluate(() => window.setTestAccount(null));
+    await go("/communaute");
     await page.screenshot({
       path: path.join(os.tmpdir(), "vestige-community-local.png"),
       fullPage: true,
@@ -444,6 +535,10 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
         {
           passed: true,
           checks: [
+            "default share omits bio and Expo URL",
+            "downloaded favorite plays after an offline restart",
+            "account-switch isolation and resume for the owner",
+            "offline copy removal",
             "actual React community screens/providers",
             "profile editing",
             "ordered multi-POI draft and local publication",

@@ -13,9 +13,8 @@ export function LocalNotice() {
     <View style={{ gap: 8 }}>
       <Badge tone="coral">Communauté · version locale</Badge>
       <Text style={s.caption}>
-        Ce fil est conservé sur cet appareil. Aucun compte distant, aucune
-        publication sur un réseau ni modération à distance. Partagez une copie
-        par la feuille iOS ; le destinataire peut l’importer dans Vestige.
+        Le fil local est partagé entre les utilisateurs de cet appareil. Vos
+        créations restent ici jusqu’à ce que vous décidiez de les partager.
       </Text>
     </View>
   );
@@ -96,15 +95,22 @@ export function ErrorNotice({ message }: { message: string }) {
     </Text>
   ) : null;
 }
-export async function shareCreation(item: CommunityItem) {
+export async function shareCreation(
+  item: CommunityItem,
+  { shareProfile = false, testLink = false } = {},
+) {
   try {
-    const code = shareCode(item);
-    const url = Linking.createURL("/communaute/importer", {
-      queryParams: { code },
-    });
+    const code = shareCode(item, shareProfile);
+    const link =
+      testLink && __DEV__
+        ? "\nLien de test (même serveur Expo Go) " +
+          Linking.createURL("/communaute/importer", {
+            queryParams: { code },
+          })
+        : "";
     await Share.share({
       title: item.title,
-      message: `${item.title}\nPar ${item.author.alias} · communauté Vestige · non vérifié\nCopie de parcours ou découverte, sans photo privée ni position du joueur.\nLien de test (même serveur Expo Go) : ${url}\n\nCode à coller dans Communauté > Importer :\n${code}`,
+      message: `${item.title}\nPar ${item.author.alias} · communauté Vestige · non vérifié\nCopie de parcours ou découverte, sans photo privée ni position du joueur.${link}\n\nCode à coller dans Communauté > Importer :\n${code}`,
     });
   } catch (e) {
     Alert.alert(

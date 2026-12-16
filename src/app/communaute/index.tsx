@@ -79,7 +79,12 @@ export default function CommunityFeed() {
           "Tous les thèmes",
           ...new Set(
             c.state.items
-              .filter((i) => i.visibility === "local_published" && i.category)
+              .filter(
+                (i) =>
+                  i.visibility === "local_published" &&
+                  !c.state.hidden.includes(i.id) &&
+                  i.category,
+              )
               .map((i) => i.category),
           ),
         ].map((v) => (
@@ -92,7 +97,7 @@ export default function CommunityFeed() {
         ))}
       </View>
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
-        {["Lyon", "Toutes"].map((v) => (
+        {["Lyon", "Vienne", "Toutes"].map((v) => (
           <Button
             key={v}
             secondary

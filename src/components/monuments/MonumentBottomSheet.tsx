@@ -1,5 +1,5 @@
 import { SimulationNotice } from "../developer/SimulationBanner";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Modal,
   PanResponder,
@@ -18,10 +18,12 @@ export function MonumentBottomSheet({
   monument,
   close,
   footer,
+  adventure,
 }: {
   monument: Monument | null;
   close: () => void;
   footer?: React.ReactNode;
+  adventure?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -72,17 +74,75 @@ export function MonumentBottomSheet({
               </Pressable>
             </View>
           </View>
-          {monument && (
-            <MonumentDetails
+          {monument && adventure ? (
+            <ChapterTabs
               key={monument.id}
+              adventure={adventure}
               monument={monument}
-              onNavigate={close}
+              close={close}
             />
+          ) : (
+            monument && (
+              <MonumentDetails
+                key={monument.id}
+                monument={monument}
+                onNavigate={close}
+              />
+            )
           )}
           {footer}
         </View>
       </View>
     </Modal>
+  );
+}
+function ChapterTabs({
+  monument,
+  adventure,
+  close,
+}: {
+  monument: Monument;
+  adventure: React.ReactNode;
+  close: () => void;
+}) {
+  const [archives, showArchives] = useState(false);
+  return (
+    <>
+      <View style={{ flexDirection: "row", paddingHorizontal: 16, gap: 12 }}>
+        {["Énigme", "Fiche du lieu"].map((item, i) => {
+          const selected = archives === (i === 1);
+          return (
+            <Pressable
+              key={item}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              onPress={() => showArchives(i === 1)}
+              style={{
+                flex: 1,
+                minHeight: 44,
+                justifyContent: "center",
+                alignItems: "center",
+                borderBottomColor: selected ? colors.turquoise : colors.line,
+                borderBottomWidth: 2,
+              }}
+            >
+              <Text
+                style={{
+                  color: selected ? colors.ink : colors.muted,
+                  fontWeight: "700",
+                }}
+              >
+                {item}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={{ flex: 1, display: archives ? "none" : "flex" }}>
+        {adventure}
+      </View>
+      {archives && <MonumentDetails monument={monument} onNavigate={close} />}
+    </>
   );
 }
 const styles = StyleSheet.create({

@@ -17,7 +17,8 @@ export default function CommunityDetail() {
   const { id } = useLocalSearchParams<{ id: string }>(),
     c = useSocialAction(),
     live = useLive(),
-    [reason, setReason] = useState("");
+    [reason, setReason] = useState(""),
+    [shareProfile, setShareProfile] = useState(false);
   const item = c.state.items.find((i) => i.id === id);
   if (!item)
     return (
@@ -118,30 +119,54 @@ export default function CommunityDetail() {
           }}
         />
       )}
-      {item.visibility === "local_published" && (
-        <>
-          <Button
-            secondary
-            title={
-              c.state.saved.includes(item.id)
-                ? "Retirer des enregistrements"
-                : "Enregistrer cette création"
-            }
-            disabled={c.busy}
-            onPress={() => void c.run(() => c.store.toggleSaved(item.id))}
-          />
-          <Button
-            title="Partager une copie"
-            onPress={() => void shareCreation(item)}
-          />
-          <Text style={s.caption}>
-            Le code transporte le texte, le pseudo et les identifiants des
-            monuments publics. Il ne contient ni photos privées, ni GPS du
-            joueur, ni carnet. Le lien Expo Go exige le même serveur actif ; le
-            code reste importable indépendamment.
-          </Text>
-        </>
-      )}
+      {item.visibility === "local_published" &&
+        !c.state.hidden.includes(item.id) && (
+          <>
+            <Button
+              secondary
+              title={
+                c.state.saved.includes(item.id)
+                  ? "Retirer des enregistrements"
+                  : "Enregistrer cette création"
+              }
+              disabled={c.busy}
+              onPress={() => void c.run(() => c.store.toggleSaved(item.id))}
+            />
+            <Text style={s.caption}>
+              La copie contient le récit, ses sources, le pseudo, l’avatar et
+              les lieux sélectionnés. Les photos, la position GPS et le carnet
+              restent sur l’appareil. Vérifiez le texte avant de partager.
+            </Text>
+            {item.owned && !!(item.author.bio || item.author.city) && (
+              <Button
+                secondary
+                title={
+                  shareProfile
+                    ? "✓ Bio et ville incluses"
+                    : "Inclure ma bio et ma ville dans cette copie"
+                }
+                onPress={() => setShareProfile((value) => !value)}
+              />
+            )}
+            <Button
+              title="Partager une copie"
+              onPress={() => {
+                void shareCreation(item, { shareProfile });
+                setShareProfile(false);
+              }}
+            />
+            {__DEV__ && (
+              <Button
+                secondary
+                title="Partager avec l’adresse du serveur Expo Go"
+                onPress={() => {
+                  void shareCreation(item, { shareProfile, testLink: true });
+                  setShareProfile(false);
+                }}
+              />
+            )}
+          </>
+        )}
       {item.owned && (
         <Button
           secondary

@@ -1,5 +1,6 @@
 import type { LiveTour, VisitSession } from "./types.ts";
-import { restoreVisit } from "./session.ts";
+import { communityVisitId } from "../community/offline.ts";
+import { checkedVisit } from "./session.ts";
 export const LIVE_CHECKPOINTS_KEY = "vestige.live.tour-checkpoints.v1";
 export type TourCheckpoints = {
   version: 1;
@@ -28,10 +29,14 @@ export function readCheckpoints(
     throw Error("Progression des parcours illisible. Données conservées.");
   for (const [id, s] of Object.entries(value.sessions)) {
     const tour = tours.find((t) => t.id === id);
-    if (!tour || !restoreVisit(JSON.stringify(s), tour))
+    if (!tour && !communityVisitId(id))
       throw Error("Parcours sauvegardé inconnu. Données conservées.");
+    checkedVisit(JSON.stringify(s), id, tour);
   }
-  if (value.activeTourId !== null && !value.sessions[value.activeTourId])
+  if (
+    value.activeTourId !== null &&
+    !Object.prototype.hasOwnProperty.call(value.sessions, value.activeTourId)
+  )
     throw Error("Parcours actif invalide. Données conservées.");
   return value;
 }
@@ -52,16 +57,20 @@ export function restoreTourState(
   tours: LiveTour[],
 ) {
   const store = readCheckpoints(saved, tours);
-  const legacyId = legacy ? JSON.parse(legacy)?.tourId : null;
-  const legacyTour = legacyId ? tours.find((t) => t.id === legacyId) : tours[0];
-  if (!legacyTour)
-    throw Error("Parcours sauvegardé inconnu. Données conservées.");
-  const prior = restoreVisit(legacy, legacyTour);
-  const session =
-    saved !== null
-      ? store.activeTourId
-        ? store.sessions[store.activeTourId]
-        : null
-      : prior;
-  return { store: session ? checkpoint(store, session) : store, session };
+  if (saved === null && legacy !== null) {
+    const id = JSON.parse(legacy)?.tourId;
+    const tour = tours.find((t) => t.id === id);
+    if (!tour && (typeof id !== "string" || !communityVisitId(id)))
+      throw Error("Parcours sauvegardé inconnu. Données conservées.");
+    store.sessions[id] = checkedVisit(legacy, id, tour);
+    store.activeTourId = id;
+  }
+  // An unavailable route (signed out, hidden, deleted or offline) must not
+  // block other tours. Retain its progress, never substitute another tour.
+  const active = store.activeTourId;
+  if (active && !tours.some((t) => t.id === active)) store.activeTourId = null;
+  return {
+    store,
+    session: store.activeTourId ? store.sessions[store.activeTourId] : null,
+  };
 }

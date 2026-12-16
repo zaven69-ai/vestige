@@ -284,9 +284,15 @@ test("pilot references existing monuments, has source dates and 30–60 second d
     [
       ...load("src/data/monuments.json"),
       ...load("src/data/generated/heritage.json"),
+      ...load("src/data/imported-pois.json"),
     ].map((p) => p.id),
   );
-  assert.equal(drafts.length, 3);
+  assert.equal(drafts.length, 6);
+  assert.equal(
+    drafts.filter((d) => d.id.startsWith("vienne-antique-")).length,
+    3,
+  );
+  assert.equal(drafts.filter((d) => d.id.startsWith("lugdunum-")).length, 3);
   for (const draft of drafts) {
     assert.ok(ids.has(draft.poiId));
     assert.equal(draft.status, "draft");
@@ -302,7 +308,8 @@ test("pilot references existing monuments, has source dates and 30–60 second d
       draft.sources.every(
         (s) =>
           s.url.startsWith("https://") &&
-          s.consultedAt === "2026-11-11" &&
+          s.consultedAt ===
+            (draft.id.startsWith("lugdunum-") ? "2026-12-16" : "2026-11-11") &&
           s.publisher,
       ),
     );

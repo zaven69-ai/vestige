@@ -19,9 +19,20 @@ const points = JSON.parse(source("src/data/monuments.json")).filter((m) =>
     "saint-jean",
   ].includes(m.id),
 );
+points.push(
+  ...JSON.parse(source("src/data/imported-pois.json")).filter((m) =>
+    ["osm-way-88526510", "osm-way-88526506"].includes(m.id),
+  ),
+);
 const checkAudio = process.env.VESTIGE_AUDIO_TEST === "1";
 const mocks = new Map();
 const mock = (id, code) => mocks.set(id, code);
+// This harness focuses on GPS and Live. The separate community harness mounts
+// the account and offline providers. Keep network credentials out of this one.
+mock(
+  path.join(root, "src/lib/community/CommunityProvider.tsx"),
+  "const tours=[];exports.useCommunityTours=()=>({ready:true,tours});",
+);
 mock(
   "react-native",
   `const React=require('react');
@@ -60,7 +71,20 @@ mock(
 );
 mock(
   path.join(root, "src/lib/progressDatabase.ts"),
-  "exports.progressDatabase=async()=>({});",
+  `// In-memory adapter only. tests/lugdunum.test.ts exercises actual SQLite.
+const collection=new Map();
+const adapter={
+  execAsync:async()=>{},
+  getAllAsync:async()=>Array.from(collection.values()),
+  withExclusiveTransactionAsync:async fn=>fn(adapter),
+  runAsync:async(sql,id,at,xp)=>{
+    if(sql.includes('INTO discoveries')&&!window.journal[id]){
+      window.journal[id]=at;window.xp+=xp;window.discoveryWrites++;
+    }
+    if(sql.includes('INTO museum_v1'))collection.set(id,{object_id:id,poi_id:at});
+  }
+};
+exports.progressDatabase=async()=>adapter;`,
 );
 mock(
   path.join(root, "src/data/monuments.ts"),
@@ -97,6 +121,34 @@ exports.useAudioPlayerStatus=player=>{const read=()=>({isLoaded:player.audio.rea
 exports.setAudioModeAsync=async mode=>{window.audioMode=mode};`,
   );
 }
+// Only the platform primitives are replaced for the guided chapter.
+// Keep the game UI and the sound component mounted to check taps and focus changes.
+mocks.set(
+  "react-native",
+  mocks.get("react-native") +
+    `
+exports.Pressable=p=>React.createElement('button',{onClick:p.onPress,'aria-label':p.accessibilityLabel,disabled:p.disabled},p.children);`,
+);
+const controls = path.join(root, "src/components/ui.tsx");
+mocks.set(
+  controls,
+  mocks.get(controls) +
+    "\nexports.Badge=p=>React.createElement('span',null,p.children);",
+);
+mock(
+  path.join(root, "src/components/museum/Artwork.tsx"),
+  "exports.Artwork=()=>null;",
+);
+if (!checkAudio) {
+  mock(
+    "expo-audio",
+    `
+const React=require('react');
+window.cues=0;
+exports.useAudioPlayer=()=>React.useMemo(()=>({play(){window.cues++},pause(){}}),[]);
+exports.useAudioPlayerStatus=()=>({isLoaded:true});`,
+  );
+}
 const entry = "/simulation-harness.js";
 mock(
   entry,
@@ -106,12 +158,18 @@ const {GameProvider,useGame}=require('${root}/src/lib/store.tsx');
 const {LiveProvider,useLive}=require('${root}/src/lib/live/LiveProvider.tsx');
 const {useExplorationLocation}=require('${root}/src/hooks/useExplorationLocation.ts');
 const {useExplorerGuidance}=require('${root}/src/hooks/useExplorerGuidance.ts');
+const {GuidedChapter}=require('${root}/src/components/museum/GuidedChapter.tsx');
+const {chapters,hasBadge}=require('${root}/src/data/adventures/lugdunum.ts');
 const {DeveloperControls}=require('${root}/src/components/developer/DeveloperControls.tsx');
 window.appListeners=[];window.storage={};window.storageWrites=[];window.journal={};window.xp=0;window.discoveryWrites=0;window.permission=true;window.routeParams={};
 ${checkAudio ? `const AudioPlayer=require('${root}/src/components/live/ExplorerAudioPlayer.tsx').ExplorerAudioPlayer;` : "const AudioPlayer=()=>null;"}
 function Harness(){const simulation=useSimulation(),game=useGame(),live=useLive(),location=useExplorationLocation(),guide=useExplorerGuidance(true,location.position);const [open,setOpen]=React.useState(true),[pulse,force]=React.useState(0);
- window.harness={simulation,game,live,guide,open:()=>setOpen(true),force:()=>force(pulse+1),snapshot:()=>({enabled:simulation.enabled,fix:location.fix,session:live.session,preview:live.preview,ready:live.ready,xp:game.xp,journal:game.journal,storage:window.storage,writes:window.storageWrites.length,discoveryWrites:window.discoveryWrites,status:guide.navigation.status,arrived:guide.navigation.arrived,route:!!guide.navigation.route})};
- return React.createElement('main',null,React.createElement('h1',null,'Contrôle React — substituts DOM, pas un rendu iPhone'),React.createElement('p',null,simulation.enabled?'MODE TEST — GPS SIMULÉ':'GPS réel'),React.createElement(AudioPlayer),React.createElement(DeveloperControls,{open,close:()=>setOpen(false),active:true,mapHeading:0,bottom:20,onTeleport(){},onReturnGPS:()=>game.requestGPS()}))}
+ window.harness={simulation,game,live,guide,hasBadge:()=>hasBadge(game.objects),
+ solve:()=>{const chapter=chapters[live.session.index];return game.solve({tour:live.tour,session:live.session,preview:live.preview,arrived:guide.navigation.arrived,chapterId:chapter.id,answer:chapter.correct},()=>guide.active)},
+ open:()=>setOpen(true),force:()=>force(pulse+1),snapshot:()=>({enabled:simulation.enabled,fix:location.fix,session:live.session,preview:live.preview,ready:live.ready,xp:game.xp,journal:game.journal,storage:window.storage,writes:window.storageWrites.length,discoveryWrites:window.discoveryWrites,status:guide.navigation.status,arrived:guide.navigation.arrived,route:!!guide.navigation.route})};
+ return React.createElement('main',null,React.createElement('h1',null,'Contrôle React — substituts DOM, pas un rendu iPhone'),React.createElement('p',null,simulation.enabled?'MODE TEST — GPS SIMULÉ':'GPS réel'),React.createElement(AudioPlayer),
+ guide.active&&guide.tour.id==='lyon-lugdunum'?React.createElement(GuidedChapter,{guide,key:guide.stageKey,chapter:chapters[live.session.index],onNext:()=>live.advance('consulted')}):null,
+ React.createElement(DeveloperControls,{open,close:()=>setOpen(false),active:true,mapHeading:0,bottom:20,onTeleport(){},onReturnGPS:()=>game.requestGPS()}))}
 createRoot(document.getElementById('root')).render(React.createElement(DeveloperLocationProvider,null,React.createElement(GameProvider,null,React.createElement(LiveProvider,null,React.createElement(Harness)))));`,
 );
 const modules = new Map();
@@ -135,7 +193,8 @@ function collect(id) {
   if (modules.has(id)) return;
   modules.set(id, "");
   let code = mocks.get(id) ?? fs.readFileSync(id, "utf8");
-  if (id.endsWith(".json")) code = "module.exports=" + code;
+  if (/\.(png|jpe?g|mp3|glb)$/.test(id)) code = "module.exports=1";
+  else if (id.endsWith(".json")) code = "module.exports=" + code;
   else if (/\.tsx?$/.test(id))
     code = ts.transpileModule(code, {
       compilerOptions: {
@@ -186,7 +245,10 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
         viewport: { width: 390, height: 844 },
       }),
       errors = [];
-    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("pageerror", (e) => {
+      errors.push(String(e));
+      console.error(e);
+    });
     const fixtures = ["temple-cybele", "cybele-theatre"].map((n) =>
       JSON.parse(source(`tests/fixtures/navigation/${n}.json`)),
     );
@@ -444,6 +506,100 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
     );
     if (realClaim !== "ok")
       throw Error("Real discoveries failed after returning from simulation");
+    // Run the device branch through all three stops with browser-only sensor fixtures.
+    // No OS location, journal, audio service or actual routing service is used.
+    const initialXP = await page.evaluate(() => window.harness.game.xp);
+    await page.evaluate(() => {
+      window.routeParams = { guide: "start", command: "test-lugdunum" };
+      window.harness.live.begin("lyon-lugdunum");
+    });
+    await page.waitForFunction(
+      () => window.harness.live.session?.tourId === "lyon-lugdunum",
+    );
+    const away = await page.evaluate(() => window.harness.solve());
+    if (away.status !== "gps")
+      throw Error("No visit should be recorded before arrival");
+    for (let i = 0; i < 3; i++) {
+      await page.waitForFunction(
+        (index) => window.harness.live.session.index === index,
+        i,
+      );
+      const send = async (msAgo) =>
+        page.evaluate((age) => {
+          const stop = window.harness.guide.stop;
+          window.gpsCallback({
+            coords: { ...stop.approach, accuracy: 6, speed: 0 },
+            timestamp: Date.now() - age,
+          });
+        }, msAgo);
+      await send(250);
+      await page.waitForTimeout(3300);
+      await send(0);
+      await page.waitForFunction(() => window.harness.guide.navigation.arrived);
+      const byText = (t) => page.getByText(t, { exact: true });
+      const answers = [
+        "Elle montre une course de chars",
+        "La capacité double environ",
+        "À l’odéon",
+      ];
+      if (!i) {
+        await byText("Lire l’histoire et les sources").click();
+        await byText("George · brouillon non validé").waitFor();
+        await byText("Elle situe la piste à Fourvière").click();
+        await byText("INDICE DE CATIA").waitFor();
+        if (
+          await page.evaluate(
+            () => window.harness.game.objects.length || window.cues,
+          )
+        )
+          throw Error("Unexpected reward for a wrong answer");
+      }
+      await byText(answers[i]).click();
+      await byText("NOUVEL OBJET").waitFor();
+      await page.waitForFunction((n) => window.cues === n, i + 1);
+      if (!i) {
+        await page.evaluate(() => window.harness.live.setVisible(false));
+        await page.waitForFunction(() => !window.harness.live.visible);
+        await page.evaluate(() => window.harness.live.setVisible(true));
+        await page.waitForFunction(() => window.harness.live.visible);
+      }
+      if (i === 2) await byText("Badge « Mémoire de Fourvière »").waitFor();
+      await page.waitForFunction(
+        (n) => window.harness.game.objects.length === n,
+        i + 1,
+      );
+      const repeat = await page.evaluate(() => window.harness.solve());
+      if (repeat.status !== "repeat" || repeat.xp !== 0)
+        throw Error("Double award");
+      if (i === 1) {
+        await page.evaluate(() => {
+          const advance = window.harness.live.advance;
+          advance("consulted");
+          advance("consulted");
+        });
+      } else {
+        await byText(
+          i === 2 ? "Terminer l’aventure" : "Étape suivante",
+        ).click();
+      }
+      await page.waitForFunction(
+        (index) => window.harness.live.session.index === index,
+        i + 1,
+      );
+    }
+    const completed = await page.evaluate(() => ({
+      earned: window.harness.game.xp,
+      cues: window.cues,
+      badge: window.harness.hasBadge(),
+      ended: !!window.harness.live.session.endedAt,
+    }));
+    if (
+      completed.cues !== 3 ||
+      !completed.badge ||
+      !completed.ended ||
+      completed.earned !== initialXP + 220
+    )
+      throw Error("Incomplete collection or XP mismatch");
     // Denied permission must be safe after returning from simulation.
     await page.evaluate(async () => {
       window.permission = false;
@@ -475,6 +631,10 @@ const bundle = `const process={env:{NODE_ENV:'development'}};const __DEV__=true;
             "restore real session",
             "real discovery works again",
             "denied GPS safe",
+            "Lugdunum device branch with GPS fixtures and three confirmed arrivals",
+            "real chapter controls, draft label, wrong answer, three cue starts including a focus change",
+            "three unique objects, badge and exactly 220 XP",
+            "double advance cannot skip the next stop",
           ],
           beforeWrites: before.writes,
           afterWrites: after.writes,

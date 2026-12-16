@@ -52,9 +52,15 @@ function MiniatureBitmap(props: Props) {
     [snapshot, setSnapshot] = useState("");
   const [opacity] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
   const status = poiStatus(monument);
+  const wasSelected = useRef(false);
+  const accent = selected ? "#FFE6A6" : state === "nearby" ? "#68D4CD" : null;
   const signature = `${source}:${plan.size}:${state}:${selected}:${status}`;
   useEffect(() => {
     if (!plan.enabled || loaded !== source) return;
+    // A single short reveal on selection. No permanent animated markers.
+    if (selected && !wasSelected.current && !reducedMotion)
+      opacity.setValue(0.65);
+    wasSelected.current = selected;
     const animation = Animated.timing(opacity, {
       toValue: 1,
       duration: reducedMotion ? 0 : 220,
@@ -72,7 +78,15 @@ function MiniatureBitmap(props: Props) {
       clearTimeout(timer);
       animation.stop();
     };
-  }, [plan.enabled, source, loaded, signature, reducedMotion, opacity]);
+  }, [
+    plan.enabled,
+    source,
+    loaded,
+    signature,
+    selected,
+    reducedMotion,
+    opacity,
+  ]);
   if (!plan.enabled || !pack || !source || failed)
     return (
       <IllustratedPoiMarker
@@ -124,7 +138,45 @@ function MiniatureBitmap(props: Props) {
         }}
         pointerEvents="none"
       >
-        <Animated.View style={{ opacity }}>
+        <Animated.View style={{ opacity, alignItems: "center" }}>
+          <View
+            style={{
+              position: "absolute",
+              width: size * 0.88,
+              height: size * 0.88,
+              top: size * 0.27,
+              transform: [{ scaleY: 0.36 }],
+              borderRadius: size / 2,
+              backgroundColor: "#020D2766",
+            }}
+          />
+          {accent && (
+            <View
+              style={{
+                position: "absolute",
+                width: size * 0.98,
+                height: size * 0.98,
+                top: size * 0.085,
+                transform: [{ scaleY: 0.58 }],
+                borderRadius: size / 2,
+                borderWidth: 1.5,
+                borderColor: accent,
+                backgroundColor: accent + "24",
+                alignItems: "center",
+              }}
+            >
+              <View
+                style={{
+                  position: "absolute",
+                  width: 7,
+                  height: 7,
+                  top: -5,
+                  transform: [{ rotate: "45deg" }],
+                  backgroundColor: accent,
+                }}
+              />
+            </View>
+          )}
           <Image
             source={source}
             style={{ width: size, height: size }}
@@ -147,11 +199,7 @@ function MiniatureBitmap(props: Props) {
             backgroundColor: "#07152CF5",
             borderRadius: 8,
             borderWidth: selected ? 2 : 1,
-            borderColor: selected
-              ? "#FFE6A6"
-              : state === "nearby"
-                ? "#68D4CD"
-                : statusColors[status],
+            borderColor: accent ?? statusColors[status],
             paddingHorizontal: 5,
             paddingVertical: 3,
             maxWidth: size,

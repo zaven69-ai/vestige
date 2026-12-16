@@ -1,3 +1,5 @@
+import { activeChapter } from "../../lib/museum/rewards";
+import { GuidedChapter } from "../../components/museum/GuidedChapter";
 import { GeorgesDemo } from "../../components/live/GeorgesDemo";
 import { RouteCompletionShare } from "../../components/community/RouteCompletionShare";
 import { useMapCityPreference } from "../../hooks/useMapCityPreference";
@@ -119,7 +121,7 @@ const initialCamera = {
   zoom: 16,
 };
 export default function Explorer() {
-  const { requestGPS, xp, journal, storageError } = useGame();
+  const { requestGPS, xp, journal, storageError, ready } = useGame();
   const location = useExplorationLocation();
   const { fix, gps } = location;
   const [developerOpen, setDeveloperOpen] = useState(false);
@@ -131,6 +133,9 @@ export default function Explorer() {
   const georgesDemo = georgesDemoActive && location.enabled;
   const guidance = useExplorerGuidance(focused, location.position, georgesDemo);
   const guideActive = guidance.active;
+  const chapter = guideActive
+    ? activeChapter(guidance.tour, guidance.session)
+    : undefined;
   const routeMonuments = useMemo(
     () =>
       guideActive
@@ -741,6 +746,17 @@ export default function Explorer() {
                 simulated={location.enabled}
                 character={location.enabled ? "catia" : mapPlayer.choice}
                 animate={catiaAnimating}
+                discoveryCount={
+                  !location.enabled && ready
+                    ? Object.keys(journal).length
+                    : undefined
+                }
+                visible={
+                  Math.abs(fix.latitude - region.latitude) <=
+                    region.latitudeDelta * 0.65 &&
+                  Math.abs(fix.longitude - region.longitude) <=
+                    region.longitudeDelta * 0.65
+                }
                 fix={fix}
                 direction={direction}
                 mapHeading={mapHeading}
@@ -999,8 +1015,22 @@ export default function Explorer() {
       <MonumentBottomSheet
         monument={sheetOpen ? selected : null}
         close={closeSheet}
+        adventure={
+          chapter && selected?.id === chapter.poiId && sheetOpen ? (
+            <GuidedChapter
+              key={guidance.stageKey}
+              guide={guidance}
+              chapter={chapter}
+              onNext={() => {
+                guidance.live.advance("consulted");
+                closeSheet();
+                setSelection(null);
+              }}
+            />
+          ) : undefined
+        }
         footer={
-          guideActive && selected?.id === guidance.stop.poiId ? (
+          !chapter && guideActive && selected?.id === guidance.stop.poiId ? (
             <GuidedVisitFooter
               key={guidance.stageKey}
               guide={guidance}

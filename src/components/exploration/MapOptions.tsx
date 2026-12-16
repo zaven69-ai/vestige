@@ -214,12 +214,11 @@ export function MapOptions({
               <>
                 <View style={s.card}>
                   <Text style={s.eyebrow}>Personnage de la carte</Text>
-                  <Text style={s.body}>
-                    Catia carte V1 · sprites du GLB corrigé
-                  </Text>
+                  <Text style={s.body}>Catia · Boussole d’exploration</Text>
                   <Text style={s.caption}>
-                    Personnage entier, huit orientations. Rendu 2,5D
-                    expérimental ; essais iPhone à confirmer.
+                    Le repère turquoise indique le cap de Catia par pas de 45°.
+                    Il disparaît si la direction est inconnue. La cadence des
+                    pas s’adapte à votre allure.
                   </Text>
                   <View style={styles.row}>
                     <Text style={[styles.option, { flex: 1 }]}>

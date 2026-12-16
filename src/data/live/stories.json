@@ -75,5 +75,74 @@
     ],
     "approval": null,
     "audioId": null
+  },
+  {
+    "id": "lugdunum-musee",
+    "poiId": "osm-way-88526510",
+    "title": "Compter les tours",
+    "language": "fr",
+    "version": 1,
+    "script": "Imagine un instant le bruit des sabots. Sur une mosaïque du deuxième siècle conservée au musée, plusieurs moments d’une course de chars se côtoient. Au centre, des dauphins permettent de suivre le nombre de tours. On a découvert ce pavement à Lyon en mille huit cent six. Alors, est-ce bien le cirque de Lyon que tu vois ici ? Le musée laisse la question ouverte. Une image peut raconter un spectacle sans nous livrer son adresse.",
+    "contentHash": "564d5ca8d2207f1fb7e7397503ac129ac78bb6a03bf8e60f8094c1318ff4b784",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "La mosaïque des jeux du cirque",
+        "url": "https://lugdunum.grandlyon.com/Oeuvre/14016-Mosaique-des-Jeux-du-cirque",
+        "publisher": "Lugdunum – Musée et théâtres romains",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null
+  },
+  {
+    "id": "lugdunum-theatre",
+    "poiId": "theatre-lyon",
+    "title": "De la pente aux gradins",
+    "language": "fr",
+    "version": 1,
+    "script": "Garde les pieds sur le chemin et suis des yeux la courbe des gradins. Ici, les bâtisseurs ont utilisé la pente de la colline. Dans un premier temps, environ cinq mille spectateurs pouvaient s’installer. Une troisième volée de gradins a ensuite doublé la capacité du grand théâtre. Imagine les rires qui dévalaient la pente pendant une comédie. Les ruines visibles aujourd’hui ont aussi une histoire récente. Une partie de l’édifice a été reconstruite au vingtième siècle.",
+    "contentHash": "2c454c512342488113baaa31a452ffb845e44942beaeed2202c9aadfa0fced07",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "Théâtres romains",
+        "url": "https://lugdunum.grandlyon.com/un-musee-de-sites/theatres-romains",
+        "publisher": "Lugdunum – Musée et théâtres romains",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null
+  },
+  {
+    "id": "lugdunum-odeon",
+    "poiId": "osm-way-88526506",
+    "title": "Écouter les pierres",
+    "language": "fr",
+    "version": 1,
+    "script": "À côté du grand théâtre, l’odéon offrait un autre spectacle. Imagine une voix qui déclame quelques vers, puis la musique. Jusqu’à trois mille personnes pouvaient prendre place ici. Au pied des gradins, le décor raconte un voyage. Du porphyre vert est venu de Grèce, du rouge d’Égypte. Si le sol n’est pas visible depuis ton chemin, reste où tu es. Les couleurs de ce pavement suffisent à évoquer des échanges à l’échelle de l’Empire romain.",
+    "contentHash": "c010c83eedd86b58f3d23592eeae9ff4485977ca4bcfd3094907bcfd052d50fc",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "Théâtres romains",
+        "url": "https://lugdunum.grandlyon.com/un-musee-de-sites/theatres-romains",
+        "publisher": "Lugdunum – Musée et théâtres romains",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null
   }
 ]

@@ -1,3 +1,4 @@
+import { activeChapter } from "../../lib/museum/rewards";
 import React, { useState } from "react";
 import {
   View,
@@ -36,6 +37,7 @@ export function ExplorerGuideHUD({
   const [expanded, setExpanded] = useState(false);
   const { navigation: n, live, tour, session, monument } = guide;
   if (!session || !guide.active) return null;
+  const chapter = activeChapter(tour, session);
   const instruction = !n.enabled
     ? "Votre prochaine exploration vous attend"
     : session.paused
@@ -44,10 +46,12 @@ export function ExplorerGuideHUD({
         ? "GPS précis nécessaire pour guider"
         : n.status === "loading"
           ? "Calcul du chemin piéton…"
-          : n.error
-            ? "Trajet indisponible · détails"
-            : n.arrived
-              ? "Vous êtes près du monument"
+          : n.arrived
+            ? chapter
+              ? "À l’arrêt, ouvre l’énigme de Catia"
+              : "Vous êtes près du monument"
+            : n.error
+              ? "Trajet indisponible · détails"
               : n.offRoute
                 ? "Hors trajet · vérification GPS"
                 : n.progress
@@ -56,11 +60,13 @@ export function ExplorerGuideHUD({
                     : n.progress.instruction
                   : "En attente du chemin piéton";
   const metrics =
-    n.status === "ready" && n.progress && !n.offRoute
-      ? `${formatDistance(n.progress.remainingMeters)} · ${formatWalkingTime(n.progress.remainingSeconds)}`
-      : n.enabled
-        ? "Valhalla · itinéraire piéton réel"
-        : "Reprendre le guidage";
+    chapter && n.arrived
+      ? "Résoudre · " + chapter.scene
+      : n.status === "ready" && n.progress && !n.offRoute
+        ? `${formatDistance(n.progress.remainingMeters)} · ${formatWalkingTime(n.progress.remainingSeconds)}`
+        : n.enabled
+          ? "Valhalla · itinéraire piéton réel"
+          : "Reprendre le guidage";
   function quit() {
     Alert.alert(
       "Quitter le guidage ?",
@@ -259,7 +265,7 @@ const styles = StyleSheet.create({
   name: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
   direction: { color: "#F5E4BE", fontSize: 14, lineHeight: 18, marginTop: 4 },
   metrics: { color: "#69CED0", fontSize: 12, fontWeight: "600" },
-  action: { minHeight: 34, justifyContent: "center" },
+  action: { minHeight: 44, justifyContent: "center" },
   icon: {
     minWidth: 36,
     minHeight: 30,

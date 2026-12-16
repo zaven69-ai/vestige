@@ -17,7 +17,6 @@ import {
   Text,
   View,
   Pressable,
-  Image,
 } from "react-native";
 import type { Monument } from "../../data/monuments";
 import { useGame } from "../../lib/store";
@@ -30,6 +29,7 @@ import {
 import { Badge, Button, Card, colors, s } from "../ui";
 import { theme } from "../../theme";
 import { DiscoveryNotice, type DiscoveryReceipt } from "./DiscoveryNotice";
+import { MiniatureViewer } from "./MiniatureViewer";
 export function MonumentDetails({
   monument,
   onNavigate,
@@ -230,11 +230,10 @@ export function MonumentDetails({
               {miniature && (
                 <Card>
                   <Text style={s.heading}>Le monument en miniature</Text>
-                  <Image
-                    source={miniature.preview}
-                    style={{ width: "100%", height: 220 }}
-                    resizeMode="contain"
-                    accessibilityLabel={`Illustration 2.5D : ${monument.name}`}
+                  <MiniatureViewer
+                    key={monument.id}
+                    miniature={miniature}
+                    name={monument.name}
                   />
                   <Text style={s.caption}>{miniature.description}</Text>
                   {miniature.sources.map((source) => (

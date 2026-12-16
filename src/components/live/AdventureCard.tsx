@@ -9,9 +9,11 @@ import { Badge, Button, s } from "../ui";
 export function AdventureCard({
   adventure: a,
   index,
+  feature,
 }: {
   adventure: Adventure;
   index: number;
+  feature?: React.ReactNode;
 }) {
   const live = useLive(),
     [expanded, setExpanded] = useState(false);
@@ -23,43 +25,45 @@ export function AdventureCard({
   const resume = prior && prior.endedAt === null;
   return (
     <View style={[s.card, { gap: 12 }]}>
-      <View
-        accessibilityLabel={`Illustration originale : ${a.title}`}
-        style={{
-          height: 110,
-          borderRadius: 16,
-          backgroundColor: "#0B2341",
-          borderWidth: 1,
-          borderColor: "#A98B4E",
-          padding: 16,
-          overflow: "hidden",
-          justifyContent: "center",
-        }}
-      >
+      {feature ?? (
         <View
+          accessibilityLabel={`Illustration originale : ${a.title}`}
           style={{
-            position: "absolute",
-            right: -12,
-            top: -30,
-            width: 160,
-            height: 160,
-            borderRadius: 80,
-            borderWidth: 2,
-            borderColor: "#796747",
+            height: 110,
+            borderRadius: 16,
+            backgroundColor: "#0B2341",
+            borderWidth: 1,
+            borderColor: "#A98B4E",
+            padding: 16,
+            overflow: "hidden",
+            justifyContent: "center",
           }}
-        />
-        <Text style={{ color: "#E3C88E", fontSize: 38, fontWeight: "700" }}>
-          {String(index + 1).padStart(2, "0")}
-        </Text>
-        <Text style={{ color: "#B7CDE0", fontSize: 12 }}>
-          LES AVENTURES DE LYON
-        </Text>
-      </View>
+        >
+          <View
+            style={{
+              position: "absolute",
+              right: -12,
+              top: -30,
+              width: 160,
+              height: 160,
+              borderRadius: 80,
+              borderWidth: 2,
+              borderColor: "#796747",
+            }}
+          />
+          <Text style={{ color: "#E3C88E", fontSize: 38, fontWeight: "700" }}>
+            {String(index + 1).padStart(2, "0")}
+          </Text>
+          <Text style={{ color: "#B7CDE0", fontSize: 12 }}>
+            LES AVENTURES DE LYON
+          </Text>
+        </View>
+      )}
       <Badge tone={playable ? "turquoise" : "coral"}>
         {playable ? "Publié · parcours documenté" : "Bientôt · en préparation"}
       </Badge>
       <Text style={s.heading}>{a.title}</Text>
-      <Text style={s.body}>{a.summary}</Text>
+      {!feature && <Text style={s.body}>{a.summary}</Text>}
       <Text style={s.caption}>
         {a.period} · {a.audience}
       </Text>
@@ -69,14 +73,16 @@ export function AdventureCard({
       </Text>
       <Text style={s.caption}>
         {playable
-          ? "Distance et durée calculées par le guidage après démarrage. Escaliers et accès sur place à vérifier ; parcours non garanti accessible PMR."
+          ? "Distance et durée calculées par le guidage après démarrage. Escaliers et accès à vérifier sur place. Accessibilité non garantie."
           : "Aucune visite complète ni récit non vérifié proposé."}
       </Text>
-      <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
-        {a.badges.map((b) => (
-          <Badge key={b}>{b}</Badge>
-        ))}
-      </View>
+      {!feature && (
+        <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+          {a.badges.map((b) => (
+            <Badge key={b}>{b}</Badge>
+          ))}
+        </View>
+      )}
       {playable && (
         <>
           <Button
@@ -107,11 +113,17 @@ export function AdventureCard({
               </View>
             ))}
           <Text style={s.caption}>
-            Audio en préparation · les badges ci-dessus décrivent le parcours et
-            ne constituent pas des récompenses. Aucun XP par écoute ou simple
-            progression d’étape.
+            {feature
+              ? "George · audio en préparation. Résous les énigmes sur place pour réunir la collection et ouvrir l’atelier de Catia."
+              : "Audio en préparation. Aucun XP par écoute ou simple progression d’étape."}
           </Text>
         </>
+      )}
+      {playable && (
+        <Text style={s.caption}>
+          Le calcul à pied transmet ta position de départ et la destination à
+          Valhalla / FOSSGIS.
+        </Text>
       )}
       <Button
         title={

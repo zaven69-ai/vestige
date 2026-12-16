@@ -225,8 +225,8 @@ function Editor({
             change={setSearch}
           />
           <Text style={s.caption}>
-            Premiers résultats affichés. Précisez la recherche pour trouver un autre lieu. Aucun lieu
-            privé ni relevé GPS personnel n’est ajouté.
+            Premiers résultats affichés. Précisez la recherche pour trouver un
+            autre lieu. Aucun lieu privé ni relevé GPS personnel n’est ajouté.
           </Text>
           {matches.map((m) => (
             <Button

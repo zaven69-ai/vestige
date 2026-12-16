@@ -46,6 +46,7 @@ function Profile({ value, itemId }: { value: PublicProfile; itemId?: string }) {
   const items = c.state.items.filter(
     (i) =>
       i.visibility === "local_published" &&
+      !c.state.hidden.includes(i.id) &&
       (itemId ? i.id === itemId : i.owned),
   );
   return (
@@ -124,9 +125,10 @@ function Profile({ value, itemId }: { value: PublicProfile; itemId?: string }) {
             }
           />
           <Text style={s.caption}>
-            Ce profil n’est pas un compte Internet. Une copie de ses champs sera
-            partagée avec vos créations, sur votre action. Ne renseignez ni
-            adresse, ni école, ni coordonnées personnelles.
+            Les copies partagées incluent votre pseudo et votre avatar. Vous
+            choisissez à chaque envoi si votre bio et votre ville les
+            accompagnent. Évitez les adresses, noms d’école et coordonnées
+            personnelles.
           </Text>
         </>
       )}

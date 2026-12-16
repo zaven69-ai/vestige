@@ -2,6 +2,7 @@ export type Point = { latitude: number; longitude: number };
 export type Fix = Point & {
   accuracy: number | null;
   timestamp: number;
+  mocked?: boolean;
   heading?: number | null;
   speed?: number | null;
 };
@@ -24,6 +25,9 @@ export function canDiscover(
 ): boolean {
   return (
     !!fix &&
+    !fix.mocked &&
+    Math.abs(fix.latitude) <= 90 &&
+    Math.abs(fix.longitude) <= 180 &&
     fix.accuracy !== null &&
     fix.accuracy >= 0 &&
     fix.accuracy <= 50 &&
