@@ -9,7 +9,9 @@
     "origin": "editorial",
     "version": 1,
     "summary": "Bientôt : vérification des affaires, des lieux et des sources avant tout récit ou accusation.",
-    "badges": ["En préparation"],
+    "badges": [
+      "En préparation"
+    ],
     "sources": [
       "https://www.visiterlyon.com/decouvrir/lyon-comme-vous-l-aimez/100-insolite/les-grandes-affaires-criminelles-de-lyon"
     ],
@@ -25,7 +27,9 @@
     "origin": "editorial",
     "version": 1,
     "summary": "Bientôt : parcours documentaire respectueux des victimes. Aucun défi ou récompense lié à la persécution.",
-    "badges": ["En préparation"],
+    "badges": [
+      "En préparation"
+    ],
     "sources": [
       "https://www.chrd.lyon.fr/musee/parcours-urbain/sur-les-pas-de-jean-moulin"
     ],
@@ -41,7 +45,10 @@
     "origin": "editorial",
     "version": 1,
     "summary": "Une découverte originale du musée et des deux théâtres, sans restitution antique inventée. Accès intérieur et horaires à vérifier.",
-    "badges": ["Étapes sourcées", "À pied"],
+    "badges": [
+      "Étapes sourcées",
+      "À pied"
+    ],
     "sources": [
       "https://www.grandlyon.com/actualite/plongez-dans-les-vestiges-de-la-ville-a-lepoque-romaine-avec-explore-lyon-antique"
     ],
@@ -104,7 +111,10 @@
     "origin": "editorial",
     "version": 1,
     "summary": "Un itinéraire extérieur original entre Saint-Jean, Gadagne et Saint-Paul. Aucun passage privé ou traboule n’est nécessaire.",
-    "badges": ["Étapes sourcées", "À pied"],
+    "badges": [
+      "Étapes sourcées",
+      "À pied"
+    ],
     "sources": [
       "https://www.visiterlyon.com/decouvrir/les-quartiers-de-lyon/le-quartier-du-vieux-lyon"
     ],
@@ -160,18 +170,102 @@
   {
     "id": "lyon-canuts",
     "title": "La révolte des Canuts",
-    "period": "XIXe siècle",
+    "period": "XIXe siècle · 1831, 1834, mémoire de 1848",
     "audience": "12 ans et plus, accompagné",
-    "difficulty": "À confirmer · pente et escaliers",
+    "difficulty": "Soutenue · descente, fortes pentes et escaliers",
     "publication": "draft",
     "origin": "editorial",
-    "version": 1,
-    "summary": "Bientôt : références historiques et accès aux cours à vérifier. Aucun horaire ni passage privé présenté comme garanti.",
-    "badges": ["En préparation"],
-    "sources": [
-      "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/cours-et-traboules-de-la-croix-rousse"
+    "version": 2,
+    "summary": "De la Fabrique lyonnaise au pouvoir municipal : quatre repères pour comprendre les revendications ouvrières et les traces du monde de la soie. Visite extérieure, sans entrée obligatoire dans les traboules.",
+    "badges": [
+      "Étapes sourcées",
+      "À pied",
+      "En préparation"
     ],
-    "steps": []
+    "sources": [
+      "https://www.archives-lyon.fr/pages/1831-1834-la-revolte-des-canuts",
+      "https://maisondescanuts.fr/histoire/",
+      "https://mairie8.lyon.fr/lieu/traboules/cour-des-voraces-les-traboules-des-pentes-de-la-croix-rousse",
+      "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/traboule-passage-thiaffait",
+      "https://www.archives-lyon.fr/expos/les-origines-de-la-revolte-de-1831",
+      "https://www.archives-lyon.fr/expos/les-origines-de-la-revolte-de-1834",
+      "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/cours-et-traboules-de-la-croix-rousse",
+      "https://www.visiterlyon.com/decouvrir/sites-et-monuments/les-traboules-et-cours-de-lyon"
+    ],
+    "steps": [
+      {
+        "poiId": "osm-node-4885281682",
+        "title": "La soie, un métier et une lutte",
+        "text": "La Maison des Canuts, ouverte en 1970 par une coopérative de tissage, conserve la mémoire des métiers de la soie. Au XIXe siècle, les négociants commandent les étoffes et fixent la rémunération des ateliers. En 1831, alors que l’activité reprend, les tisseurs réclament un tarif de façon plus juste. L’échec de son application déclenche une révolte en novembre. Le musée actuel éclaire ce contexte : il n’existait pas au moment du soulèvement.",
+        "status": "documented",
+        "checkedAt": "2026-12-16",
+        "sources": [
+          "https://maisondescanuts.fr/histoire/",
+          "https://www.archives-lyon.fr/pages/1831-1834-la-revolte-des-canuts",
+          "https://maisondescanuts.fr/infos-utiles/",
+          "https://maisondescanuts.fr/"
+        ],
+        "approach": {
+          "latitude": 45.77714,
+          "longitude": 4.833689
+        },
+        "access": "Étape extérieure depuis la rue d’Ivry, sans entrée au musée. Horaires annoncés : mar.–ven. 10–13 h et 14–18 h, sam. 10–18 h, hors fermetures ; visite du musée payante et facultative. Musée annoncé accessible PMR ; ne préjuge pas du parcours. Vérifier trottoir, ouverture et sécurité sur place."
+      },
+      {
+        "poiId": "osm-way-197673569",
+        "title": "Les Voraces, après les premières révoltes",
+        "text": "La cour des Voraces appartient à un immeuble daté de 1840 par la Ville de Lyon. Son imposant escalier de pierre et les anciens ateliers évoquent la vie des tisseurs sur les pentes. La mémoire des Voraces, groupe ouvrier mutualiste associé notamment aux événements de 1848, est liée à ce lieu. L’édifice actuel est donc postérieur aux soulèvements de 1831 et 1834 : il ne faut pas le présenter comme leur théâtre.",
+        "status": "documented",
+        "checkedAt": "2026-12-16",
+        "sources": [
+          "https://mairie8.lyon.fr/lieu/traboules/cour-des-voraces-les-traboules-des-pentes-de-la-croix-rousse",
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/traboule-et-cour-des-voraces",
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/cours-et-traboules-de-la-croix-rousse",
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/les-traboules-et-cours-de-lyon"
+        ],
+        "approach": {
+          "latitude": 45.772124,
+          "longitude": 4.834597
+        },
+        "access": "Arrêt obligatoire à l’extérieur, place Colbert. L’Office du tourisme annonce l’accès à la traboule tous les jours 7–19 h (20 h l’été) ; ce n’est pas une garantie. Escaliers, immeubles habités : accès intérieur facultatif si ouvert et autorisé. Respecter les habitants ; ne pas franchir de porte fermée ni suivre une personne pour entrer."
+      },
+      {
+        "poiId": "osm-node-11796078068",
+        "title": "Thiaffait, le quartier du tissage",
+        "text": "Achevé en 1828 selon l’Office du tourisme, l’ensemble Thiaffait relie deux rues situées à des hauteurs différentes. Il a accueilli des métiers de la soierie ; aujourd’hui, il reste associé à la création textile. Cet exemple de bâti des pentes permet de comprendre le rapport entre le relief, les logements et les activités artisanales. Bien qu’antérieur à 1831, aucune source consultée ne permet d’attribuer ici un épisode précis des révoltes.",
+        "status": "documented",
+        "checkedAt": "2026-12-16",
+        "sources": [
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/traboule-passage-thiaffait",
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/cours-et-traboules-de-la-croix-rousse",
+          "https://www.visiterlyon.com/decouvrir/sites-et-monuments/les-traboules-et-cours-de-lyon"
+        ],
+        "approach": {
+          "latitude": 45.769797,
+          "longitude": 4.83336
+        },
+        "access": "Approche côté rue René Leynaud, hors porche. Horaires intérieurs annoncés par l’Office du tourisme : 7–19 h, 20 h en été. Cour/escalier seulement si ouverts et autorisés ; entrée facultative. Liaison extérieure conseillée via rue René Leynaud ; ne pas traverser Thiaffait pour valider l’étape."
+      },
+      {
+        "poiId": "osm-way-1221535523",
+        "title": "Les Terreaux, du salaire à la répression",
+        "text": "Au XIXe siècle, les Terreaux constituent un centre du pouvoir municipal et du commerce lyonnais. En novembre 1831, la mobilisation pour une rémunération équitable aboutit à l’occupation de l’Hôtel de Ville par les insurgés. En avril 1834, sur fond de nouvelles tensions sociales et du procès de grévistes, la contestation prend une dimension républicaine et subit une répression sévère. Ce sont deux événements distincts. La fontaine Bartholdi n’arrive sur la place qu’en 1892.",
+        "status": "documented",
+        "checkedAt": "2026-12-16",
+        "sources": [
+          "https://www.archives-lyon.fr/pages/1831-1834-la-revolte-des-canuts",
+          "https://www.archives-lyon.fr/expos/les-origines-de-la-revolte-de-1831",
+          "https://www.archives-lyon.fr/expos/les-origines-de-la-revolte-de-1834",
+          "https://www.lyon.fr/lieu/contemporaine-19eme-20eme/place-des-terreaux",
+          "https://www.lyon.fr/lieu/moderne-17eme-18eme/hotel-de-ville-de-lyon"
+        ],
+        "approach": {
+          "latitude": 45.767452,
+          "longitude": 4.834197
+        },
+        "access": "Place publique, observation extérieure de l’Hôtel de Ville. Aucune entrée dans l’édifice requise ; visites intérieures organisées séparément. Événements, travaux, pavés, foule et fontaines peuvent gêner le repère : contrôler le cheminement et le point GPS sur place."
+      }
+    ]
   },
   {
     "id": "lyon-legendes",
@@ -183,7 +277,9 @@
     "origin": "editorial",
     "version": 1,
     "summary": "Bientôt : chaque récit sera identifié comme légende ou fait documenté. Aucun récit ésotérique non vérifié n’est publié.",
-    "badges": ["En préparation"],
+    "badges": [
+      "En préparation"
+    ],
     "sources": [
       "https://www.visiterlyon.com/decouvrir/sites-et-monuments/les-traboules-et-cours-de-lyon"
     ],

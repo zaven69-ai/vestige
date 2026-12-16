@@ -1,0 +1,190 @@
+[
+  {
+    "id": "lyon-canuts-maison",
+    "poiId": "osm-node-4885281682",
+    "title": "La soie, un métier et une lutte",
+    "language": "fr",
+    "version": 1,
+    "script": "Bienvenue à la Croix-Rousse. Derrière les étoffes de luxe que Lyon exporte, il y a les mains des tisseurs. Au dix-neuvième siècle, le prix du travail des ateliers dépend des négociants. En 1831, les canuts réclament une rémunération qui leur permette de vivre de leur métier. La Maison des Canuts, fondée bien plus tard, en 1970, transmet aujourd’hui cette mémoire. Notre voyage commence par cette question de justice sociale.",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "Notre histoire",
+        "url": "https://maisondescanuts.fr/histoire/",
+        "publisher": "Maison des Canuts",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "1831-1834, la révolte des Canuts",
+        "url": "https://www.archives-lyon.fr/pages/1831-1834-la-revolte-des-canuts",
+        "publisher": "Archives de Lyon",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Infos utiles",
+        "url": "https://maisondescanuts.fr/infos-utiles/",
+        "publisher": "Maison des Canuts",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Maison des Canuts – informations et horaires",
+        "url": "https://maisondescanuts.fr/",
+        "publisher": "Maison des Canuts",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null,
+    "contentHash": "f33a10701741ef6ef1e254936b5a6800d5c7c25c7c01bdff310961c0a5fd768e"
+  },
+  {
+    "id": "lyon-canuts-voraces",
+    "poiId": "osm-way-197673569",
+    "title": "Les Voraces, après les premières révoltes",
+    "language": "fr",
+    "version": 1,
+    "script": "Arrêtons-nous place Colbert. Derrière cette entrée, un grand escalier de pierre rappelle le monde des tisseurs et leur habitat. Mais attention à la date : l’immeuble de la cour des Voraces est construit en 1840, après les révoltes de 1831 et 1834. Son nom est lié à des canuts organisés collectivement, notamment actifs en 1848. Ce lieu raconte la continuité d’une histoire sociale, pas le décor des premières insurrections.",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "Cour des Voraces – les traboules des pentes de la Croix-Rousse",
+        "url": "https://mairie8.lyon.fr/lieu/traboules/cour-des-voraces-les-traboules-des-pentes-de-la-croix-rousse",
+        "publisher": "Ville de Lyon / Mairie du 8e",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Traboule et Cour des Voraces",
+        "url": "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/traboule-et-cour-des-voraces",
+        "publisher": "ONLYLYON Tourisme",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Cours et traboules de la Croix-Rousse",
+        "url": "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/cours-et-traboules-de-la-croix-rousse",
+        "publisher": "ONLYLYON Tourisme",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Les traboules et cours de Lyon",
+        "url": "https://www.visiterlyon.com/decouvrir/sites-et-monuments/les-traboules-et-cours-de-lyon",
+        "publisher": "ONLYLYON Tourisme",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null,
+    "contentHash": "12825ecde969d1d7dc4517b5050c1d88081ec7ececf99567b90a1957d3b80685"
+  },
+  {
+    "id": "lyon-canuts-thiaffait",
+    "poiId": "osm-node-11796078068",
+    "title": "Thiaffait, le quartier du tissage",
+    "language": "fr",
+    "version": 1,
+    "script": "Devant le passage Thiaffait, observez le porche. L’immeuble est achevé en 1828. Une cour et des escaliers relient deux rues à des hauteurs différentes. Ce type de passage témoigne d’un quartier où la soie faisait vivre de nombreux métiers. On ne peut pas affirmer qu’un événement précis de 1831 ou de 1834 s’est produit ici. Aujourd’hui, de nouvelles activités textiles prolongent autrement cette mémoire.",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "Traboule Passage Thiaffait",
+        "url": "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/traboule-passage-thiaffait",
+        "publisher": "ONLYLYON Tourisme",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Cours et traboules de la Croix-Rousse",
+        "url": "https://www.visiterlyon.com/decouvrir/sites-et-monuments/sites-et-monuments-remarquables/cours-et-traboules-de-la-croix-rousse",
+        "publisher": "ONLYLYON Tourisme",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Les traboules et cours de Lyon",
+        "url": "https://www.visiterlyon.com/decouvrir/sites-et-monuments/les-traboules-et-cours-de-lyon",
+        "publisher": "ONLYLYON Tourisme",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null,
+    "contentHash": "712e557812b16602d468749c041c034205f25edc4b5875746e47f3a625534d76"
+  },
+  {
+    "id": "lyon-canuts-terreaux",
+    "poiId": "osm-way-1221535523",
+    "title": "Les Terreaux, du salaire à la répression",
+    "language": "fr",
+    "version": 1,
+    "script": "Nous voici aux Terreaux, devant l’Hôtel de Ville. En novembre 1831, la revendication des tisseurs porte d’abord sur le prix de leur travail. Le pouvoir municipal se retrouve au cœur de la crise. En avril 1834, la contestation mêle tensions sociales et engagement républicain ; la répression est forte. Deux révoltes, deux contextes. Leur mémoire rappelle combien la conquête de droits sociaux a été longue et difficile.",
+    "origin": "vestige_editorial",
+    "status": "draft",
+    "sources": [
+      {
+        "title": "1831-1834, la révolte des Canuts",
+        "url": "https://www.archives-lyon.fr/pages/1831-1834-la-revolte-des-canuts",
+        "publisher": "Archives de Lyon",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Les origines de la révolte de 1831",
+        "url": "https://www.archives-lyon.fr/expos/les-origines-de-la-revolte-de-1831",
+        "publisher": "Archives de Lyon",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Les origines de la révolte de 1834",
+        "url": "https://www.archives-lyon.fr/expos/les-origines-de-la-revolte-de-1834",
+        "publisher": "Archives de Lyon",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Place des Terreaux",
+        "url": "https://www.lyon.fr/lieu/contemporaine-19eme-20eme/place-des-terreaux",
+        "publisher": "Ville de Lyon",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      },
+      {
+        "title": "Hôtel de ville de Lyon",
+        "url": "https://www.lyon.fr/lieu/moderne-17eme-18eme/hotel-de-ville-de-lyon",
+        "publisher": "Ville de Lyon",
+        "author": null,
+        "publishedAt": null,
+        "consultedAt": "2026-12-16"
+      }
+    ],
+    "approval": null,
+    "audioId": null,
+    "contentHash": "cb9f52b781b062b5f948dadf1255bc356d3b6892986eb5e77394321439f6f7a0"
+  }
+]

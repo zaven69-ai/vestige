@@ -32,8 +32,11 @@ test("six themes exist but only two documented adventures can start", () => {
     pub.map((a) => a.id),
     ["lyon-lugdunum", "lyon-medieval"],
   );
-  for (const a of adventures.filter((a) => !playableAdventure(a)))
-    assert.equal(a.steps.length, 0);
+  for (const a of adventures.filter((a) => !playableAdventure(a))) {
+    // The Canuts dossier is staged for editorial and field review, not playable.
+    assert.equal(a.publication, "draft");
+    assert.equal(a.steps.length, a.id === "lyon-canuts" ? 4 : 0);
+  }
   for (const a of pub) {
     assert.equal(a.steps.length, 3);
     for (const s of a.steps) {
